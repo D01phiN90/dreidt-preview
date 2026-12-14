@@ -1,0 +1,201 @@
+/* Contact choices with project context. No messages are sent by this script. */
+(() => {
+  'use strict';
+  if (window.DreidtConversion) return;
+
+  const CONTACTS = Object.freeze({
+    telegram: 'https://t.me/TatyanaDreidt',
+    max: 'https://max.ru/u/f9LHodD0cOIs8iqP11LCURZP0UBBaKsI-pZA3D1ewcjynh1YW67drLh8WVY',
+    phone: 'tel:+79129546293'
+  });
+  const dialog = document.querySelector('#contact-dialog');
+  const events = [];
+  let returnFocus = null;
+  let contextType = 'general';
+  let previousOverflow = '';
+  let copying = false;
+  let contextVersion = 0;
+
+  const clean = (value, limit = 180) => String(value || '').replace(/\s+/g, ' ').trim().slice(0, limit);
+  const eventName = value => /^[a-z][a-z0-9_]{0,63}$/.test(value || '') ? value : null;
+
+  function track(name, type = contextType) {
+    if (!eventName(name)) return;
+    // Public page path and category only; never a message, phone number, query or referrer.
+    const item = { event: name, context_type: type, page: location.pathname, time: Date.now() };
+    events.push(item);
+    if (events.length > 100) events.shift();
+    const configured = window.DREIDT_METRIKA_ID;
+    const id = typeof configured === 'number' ? configured : /^\d+$/.test(String(configured || '')) ? Number(configured) : 0;
+    if (Number.isSafeInteger(id) && id > 0 && typeof window.ym === 'function') {
+      try { window.ym(id, 'reachGoal', name, { context_type: type }); }
+      catch (_) { /* A third-party counter must not block contact navigation. */ }
+    }
+  }
+
+  window.DreidtConversion = Object.freeze({
+    // The bounded queue is volatile. It is not uploaded or persisted by this script.
+    getEvents: () => events.map(item => ({ ...item }))
+  });
+
+  function canonicalUrl(anchor) {
+    const canonical = document.querySelector('link[rel="canonical"]')?.href || location.href;
+    try {
+      const base = new URL(canonical, location.href);
+      const requested = anchor?.dataset.projectUrl || anchor?.dataset.serviceUrl;
+      const selected = requested ? new URL(requested, base) : base;
+      const url = /^https?:$/.test(selected.protocol) && selected.origin === base.origin ? selected : base;
+      url.search = '';
+      url.hash = '';
+      return url.href;
+    } catch (_) {
+      return location.origin + location.pathname;
+    }
+  }
+
+  function setStatus(message) {
+    const status = dialog?.querySelector('[data-contact-status]');
+    if (status) status.textContent = message;
+  }
+
+  function prepare(anchor) {
+    contextVersion++;
+    const project = clean(anchor.dataset.project);
+    const service = clean(anchor.dataset.service);
+    // A generic CTA on a case/service page still belongs to that page's subject.
+    const pageName = new URL(canonicalUrl()).pathname.split('/').pop().replace(/^concept-\d{2}-/, '');
+    const pageType = pageName.startsWith('proekt-') ? 'project' : /^(poshiv-shtor|rimskie-shtory|tekstilnoe-dekorirovanie|karniznye-sistemy)\.html$/.test(pageName) ? 'service' : 'general';
+    const pageLabel = pageType === 'general' ? '' : clean(document.querySelector('main h1')?.textContent);
+    contextType = anchor.hasAttribute('data-project') ? 'project' : anchor.hasAttribute('data-service') ? 'service' : pageType;
+    const nearbyTitle = anchor.closest('article')?.querySelector('h2, h3')?.textContent;
+    const label = project || service || (contextType !== 'general' ? clean(nearbyTitle) : '') || pageLabel || 'Подбор штор и текстиля';
+    const context = dialog.querySelector('[data-contact-context]');
+    const message = dialog.querySelector('[data-contact-message]');
+    if (context) context.textContent = 'Интересует: ' + label;
+    if (message) {
+      message.value = `Здравствуйте, Татьяна!\nХочу обсудить: «${label}».\nСсылка: ${canonicalUrl(anchor)}\n\nРасскажу о комнате и пришлю фотографии в переписке.`;
+      message.readOnly = true;
+      message.wrap = 'soft';
+      message.style.overflowY = 'auto';
+      message.style.overflowWrap = 'anywhere';
+    }
+    for (const [channel, href] of Object.entries(CONTACTS)) {
+      dialog.querySelectorAll(`[data-contact-${channel}]`).forEach(link => {
+        // Keep the real recipient. Copying is a reliable reserve across messenger clients.
+        link.href = href;
+        link.setAttribute('data-direct-contact', '');
+      });
+    }
+    setStatus('Скопируйте запрос и вставьте его в выбранный мессенджер. Фотографии можно отправить уже в переписке.');
+  }
+
+  function openContact(anchor) {
+    if (!dialog || typeof dialog.showModal !== 'function') return false;
+    prepare(anchor);
+    if (!dialog.open) {
+      returnFocus = anchor;
+      try { dialog.showModal(); }
+      catch (_) { return false; }
+      previousOverflow = document.documentElement.style.overflow;
+      document.documentElement.style.overflow = 'hidden';
+    }
+    const first = dialog.querySelector('[autofocus]') || dialog.querySelector('[data-contact-copy]') || dialog.querySelector('[data-contact-telegram]') || dialog.querySelector('.contact-dialog-close');
+    first?.focus({ preventScroll: true });
+    return true;
+  }
+
+  async function copyRequest(button) {
+    const message = dialog?.querySelector('[data-contact-message]');
+    if (!message?.value || copying) return;
+    const request = { text: message.value, type: contextType, version: contextVersion };
+    copying = true;
+    button.disabled = true;
+    let copied = false;
+    try {
+      if (navigator.clipboard?.writeText && window.isSecureContext) {
+        await navigator.clipboard.writeText(request.text);
+        copied = true;
+      }
+    } catch (_) { /* User action still offers a selectable manual copy below. */ }
+    const currentRequest = dialog.open && contextVersion === request.version;
+    if (!copied && currentRequest) {
+      message.focus({ preventScroll: true });
+      message.select();
+      message.setSelectionRange(0, message.value.length);
+      try { copied = document.execCommand('copy'); }
+      catch (_) { copied = false; }
+    }
+    if (copied) {
+      if (currentRequest) setStatus('Запрос скопирован. Откройте Telegram или MAX и вставьте его в сообщение Татьяне.');
+      track(eventName(button.dataset.analyticsEvent) || 'contact_message_copy', request.type);
+    } else if (currentRequest) {
+      setStatus('Автоматическое копирование недоступно. Текст выделен: скопируйте его через меню устройства или Ctrl+C.');
+      track('contact_copy_manual', request.type);
+    }
+    copying = false;
+    button.disabled = false;
+  }
+
+  if (dialog) {
+    dialog.style.maxHeight = 'calc(100dvh - 32px)';
+    dialog.style.overflowY = 'auto';
+    dialog.querySelectorAll('.contact-dialog-close').forEach(button => button.addEventListener('click', () => dialog.close()));
+    // Keep Tab inside the modal, including browsers that otherwise visit chrome
+    // between the last and first controls. Native dialog still handles Escape.
+    dialog.addEventListener('keydown', event => {
+      if (event.key !== 'Tab' || event.ctrlKey || event.metaKey || event.altKey) return;
+      const controls = Array.from(dialog.querySelectorAll('a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'))
+        .filter(control => control.getClientRects().length && getComputedStyle(control).visibility !== 'hidden');
+      const first = controls[0], last = controls[controls.length - 1];
+      if (!first) { event.preventDefault(); return; }
+      if ((!event.shiftKey && document.activeElement === last) || (event.shiftKey && document.activeElement === first)) {
+        event.preventDefault();
+        (event.shiftKey ? last : first).focus({ preventScroll: true });
+      }
+    });
+    dialog.addEventListener('close', () => {
+      document.documentElement.style.overflow = previousOverflow;
+      const target = returnFocus;
+      returnFocus = null;
+      if (target?.isConnected) target.focus({ preventScroll: true });
+    });
+    dialog.addEventListener('click', event => {
+      if (event.target !== dialog) return;
+      const bounds = dialog.getBoundingClientRect();
+      if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) dialog.close();
+    });
+  }
+
+  document.addEventListener('click', event => {
+    const target = event.target instanceof Element ? event.target : null;
+    if (!target || event.defaultPrevented) return;
+    const copy = target.closest('[data-contact-copy]');
+    if (copy && dialog?.contains(copy)) {
+      event.preventDefault();
+      void copyRequest(copy);
+      return;
+    }
+    const anchor = target.closest('a');
+    if (anchor) {
+      const href = anchor.getAttribute('href') || '';
+      const plainClick = event.button === 0 && !event.ctrlKey && !event.metaKey && !event.altKey && !event.shiftKey;
+      // Service cards with a real page URL remain ordinary navigation links.
+      const trigger = href === '#contact' || anchor.hasAttribute('data-project');
+      if (plainClick && trigger && !anchor.hasAttribute('data-direct-contact') && openContact(anchor)) {
+        event.preventDefault();
+        track(eventName(anchor.dataset.analyticsEvent) || 'contact_dialog_open');
+        return;
+      }
+      let channel = null;
+      if (href.startsWith(CONTACTS.phone) || href.startsWith('tel:')) channel = 'contact_phone';
+      else if (href.startsWith(CONTACTS.telegram)) channel = 'contact_telegram';
+      else if (href.startsWith('https://max.ru/')) channel = 'contact_max';
+      if (channel) {
+        track(eventName(anchor.dataset.analyticsEvent) || channel, dialog?.contains(anchor) ? contextType : 'general');
+        return;
+      }
+    }
+    const marked = target.closest('[data-analytics-event]');
+    if (marked) track(marked.dataset.analyticsEvent, 'general');
+  });
+})();
