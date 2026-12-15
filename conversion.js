@@ -3,6 +3,16 @@
   'use strict';
   if (window.DreidtConversion) return;
 
+  function showArchiveEntry() {
+    const item = document.getElementById(location.hash.slice(1));
+    if (item?.matches('details.journal-old')) {
+      item.open = true;
+      item.scrollIntoView({block:'start', behavior:'instant'});
+    }
+  }
+  showArchiveEntry();
+  window.addEventListener('hashchange', showArchiveEntry);
+
   const CONTACTS = Object.freeze({
     telegram: 'https://t.me/TatyanaDreidt',
     max: 'https://max.ru/u/f9LHodD0cOIs8iqP11LCURZP0UBBaKsI-pZA3D1ewcjynh1YW67drLh8WVY',
@@ -64,16 +74,21 @@
     const service = clean(anchor.dataset.service);
     // A generic CTA on a case/service page still belongs to that page's subject.
     const pageName = new URL(canonicalUrl()).pathname.split('/').pop().replace(/^concept-\d{2}-/, '');
-    const pageType = pageName.startsWith('proekt-') ? 'project' : /^(poshiv-shtor|rimskie-shtory|tekstilnoe-dekorirovanie|karniznye-sistemy)\.html$/.test(pageName) ? 'service' : 'general';
+    const pageType = /^(proekt|statya)-/.test(pageName) ? 'project' : /^(poshiv-shtor|rimskie-shtory|tekstilnoe-dekorirovanie|karniznye-sistemy)\.html$/.test(pageName) ? 'service' : 'general';
     const pageLabel = pageType === 'general' ? '' : clean(document.querySelector('main h1')?.textContent);
     contextType = anchor.hasAttribute('data-project') ? 'project' : anchor.hasAttribute('data-service') ? 'service' : pageType;
     const nearbyTitle = anchor.closest('article')?.querySelector('h2, h3')?.textContent;
-    const label = project || service || (contextType !== 'general' ? clean(nearbyTitle) : '') || pageLabel || 'Подбор штор и текстиля';
+    const label = project || service || pageLabel || (contextType !== 'general' ? clean(nearbyTitle) : '') || 'Подбор штор и текстиля';
+    const partnership = anchor.hasAttribute('data-partnership');
+    const title = dialog.querySelector('#contact-dialog-title');
+    if (title) title.textContent = partnership ? 'Обсудим сотрудничество' : 'Обсудим ваш интерьер';
     const context = dialog.querySelector('[data-contact-context]');
     const message = dialog.querySelector('[data-contact-message]');
     if (context) context.textContent = 'Интересует: ' + label;
     if (message) {
-      message.value = `Здравствуйте, Татьяна!\nХочу обсудить: «${label}».\nСсылка: ${canonicalUrl(anchor)}\n\nРасскажу о комнате и пришлю фотографии в переписке.`;
+      message.value = partnership
+        ? `Здравствуйте, Татьяна!\nХочу обсудить сотрудничество по интерьерному проекту. Могу прислать эскиз или визуализацию и рассказать о задачах.\n${canonicalUrl(anchor)}#designers`
+        : `Здравствуйте, Татьяна!\nХочу обсудить «${label}».\n${canonicalUrl(anchor)}\n\nРасскажу о комнате и пришлю фотографии в переписке.`;
       message.readOnly = true;
       message.wrap = 'soft';
       message.style.overflowY = 'auto';
