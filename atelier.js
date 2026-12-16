@@ -54,6 +54,8 @@
         measurements.length ? 'Примерные размеры одного окна — ' + measurements.join(', ') + '.' : '',
         light.selectedIndex ? 'Хочу '+light.value.toLowerCase()+'.' : 'Нужен совет по выбору модели и ткани.',
         ['', 'Хочу оставить свой карниз.', 'Включите, пожалуйста, новый карниз в расчёт.'][rail.selectedIndex],
+        ...[...estimate.querySelectorAll('.scope input:checked')].map(field=>'Укажите отдельно — '+field.value.toLowerCase()+'.'),
+        action.dataset.suggestion || '',
         action.dataset.shortlist ? 'Мне понравились эти работы — '+action.dataset.shortlist : ''
       ].filter(Boolean).join('\n');
     }

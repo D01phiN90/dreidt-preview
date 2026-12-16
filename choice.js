@@ -1,0 +1,116 @@
+(()=>{
+ 'use strict';
+ const one=(sel,at=document)=>at.querySelector(sel);
+ const finder=one('.finder'), panel=one('.estimate-panel');
+ if(panel){
+   const scope=one('.scope',panel);
+   const rail=one('[data-choice=rail]',panel);
+   scope.hidden=false;
+   const mount=scope.querySelectorAll('input')[2];
+   function sync(){
+     mount.disabled=rail.selectedIndex===1;
+     if(mount.disabled)mount.checked=false;
+     mount.parentElement.hidden=mount.disabled;
+   }
+   rail.addEventListener('change',sync);sync();
+ }
+ if(finder && panel){
+   finder.hidden=false;
+   const {items,portfolio}=JSON.parse(one('#room-catalog').textContent);
+   const host=one('.advice',finder);
+   const estimate=one('[data-estimate]',panel);
+   const fields=[...panel.querySelectorAll('select')];
+   const options=[
+    [['Спальня','maps-master-bedroom'],['Гостиная','maps-peach-curtains'],['Кухня','maps-kitchen-wave'],['Детская','maps-kids-grey']],
+    [['Затемнить комнату','maps-hand-pleats'],['Сохранить свет','maps-dining-tulle'],['Скрыть окно от взглядов','work-grey'],['Связать шторы с интерьером','maps-blue-bedspread']],
+    [['Освободить подоконник','maps-roman'],['Оформить окно до пола','yandex-red-sofa'],['Оформить высокие окна','maps-tall-window'],['Пока не знаю','folds']]
+   ];
+   const titles=['Где нужны шторы?','Что для вас важнее?','Какая задача у окна?'];
+   const answers=[];
+   const el=(tag,text)=>{const a=document.createElement(tag);a.textContent=text;return a};
+   function picture(key){
+     const img=new Image();img.src=items[key][0];img.alt='';return img;
+   }
+   function render(focus=true){
+     const step=answers.length;
+     host.replaceChildren();
+     const top=el('div','');top.className='step-name';
+     const title=el('h3',titles[step]||'Что можно примерить');
+     title.tabIndex=-1;
+     top.append(title,el('small',step===3?'Ваш выбор':(step+1)+' / 3'));
+     host.append(top);
+     if(step<3){
+       const grid=el('div','');grid.className='option-grid';
+       options[step].forEach(([name,key],i)=>{
+         const btn=el('button','');btn.type='button';
+         btn.append(picture(key),el('span',name));
+         btn.onclick=()=>{answers.push(i);render()};
+         grid.append(btn);
+       });
+       host.append(grid);
+     }else{
+       const [r,g,w]=answers;
+       const narrow=w===0 || (w===3 && (r===2||r===3));
+       const name=w===2?'Высокие портьеры и тюль':narrow?'Римская штора':g===0?'Портьеры блэкаут':g===1?'Лёгкий тюль и боковые портьеры':g===2?'Два слоя ткани':'Шторы в палитре комнаты';
+       const key=w===2?'maps-tall-window':narrow?(r===3?'atelier-roman':r===0?'atelier-bedroom':'maps-roman'):g===0?'maps-hand-pleats':g===1?'work-warm':g===2?'work-grey':['maps-master-bedroom','maps-peach-curtains','maps-kitchen-wave','maps-kids-turquoise'][r];
+       const tip=['Проверьте засветку у краёв и над карнизом. Для сна днём обсудите плотное полотно и перекрытие проёма.','Приложите светлый образец к стеклу днём и посмотрите, хватает ли света у стола.','Вечером при включённом свете одного тюля может быть мало. Для приватности предусмотрите плотный слой.','Сравните образцы с крупным предметом рядом с окном при дневном и вечернем освещении.'][g];
+       const extra=w===2?'Покажите на фото потолок и место крепления, чтобы оценить вес полотен и доступ для навески.':narrow?'Проверьте, сможет ли створка открыться под собранной шторой.':'Оставьте место для собранных портьер по бокам окна.';
+       const result=el('div','');result.className='fit-result';
+       const copy=el('div','');
+       const link=el('a','Рассмотреть пример ↗');link.href=portfolio+'#photo-'+key;link.className='text-link';
+       const apply=el('button','Перейти к расчёту ↓');apply.type='button';apply.className='button';apply.dataset.analyticsEvent='finder_apply';
+       apply.onclick=()=>{
+         fields[0].selectedIndex=r+1;fields[1].selectedIndex=g+1;
+         fields[0].dispatchEvent(new Event('change',{bubbles:true}));
+         estimate.dataset.suggestion='Хочу обсудить вариант «'+name+'». Пример из портфолио — '+new URL(link.getAttribute('href'),one('link[rel=canonical]').href).href;
+         const hint=el('div','Выбрано — '+name);hint.className='fit-picked';
+         const clear=el('button','Убрать');clear.type='button';
+         clear.onclick=()=>{delete estimate.dataset.suggestion;hint.remove();panel.dispatchEvent(new Event('change'));fields[0].focus()};
+         one('.fit-picked',panel)?.remove();
+         hint.append(clear);panel.prepend(hint);
+         panel.dispatchEvent(new Event('change'));
+         panel.scrollIntoView({block:'start'});fields[0].focus({preventScroll:true});
+       };
+       copy.append(el('strong',name),el('p',tip+' '+extra),link,apply);
+       result.append(picture(key),copy);host.append(result);
+     }
+     if(step){
+       const back=el('button','← Назад');back.type='button';back.className='fit-back';
+       back.onclick=()=>{answers.pop();render()};host.append(back);
+     }
+     if(focus)title.focus();
+   }
+   fields.slice(0,2).forEach(field=>field.addEventListener('change',()=>{
+     delete estimate.dataset.suggestion;one('.fit-picked',panel)?.remove();
+   }));
+   finder.addEventListener('toggle',()=>{if(finder.open && !host.childElementCount)render(false)});
+   function hash(){if(location.hash==='#choose')finder.open=true}
+   hash();window.addEventListener('hashchange',hash);
+ }
+ const list=one('#shortlist ul');
+ if(list){
+   const compare=document.createElement('button');compare.type='button';compare.className='compare';
+   compare.textContent='Сравнить рядом';compare.dataset.analyticsEvent='compare_works';
+   const reset=()=>{
+     compare.hidden=list.childElementCount<2;
+     if(compare.hidden)list.classList.remove('pairs');
+     compare.setAttribute('aria-pressed',String(list.classList.contains('pairs')));
+     compare.textContent=list.classList.contains('pairs')?'Вернуть список':'Сравнить рядом';
+   };
+   compare.onclick=()=>{list.classList.toggle('pairs');reset()};
+   list.before(compare);reset();
+   new MutationObserver(reset).observe(list,{childList:true});
+ }
+ const copy=one('[data-contact-copy]'),message=one('[data-contact-message]');
+ if(copy && navigator.share){
+   const share=document.createElement('button');
+   share.className='share-text';share.type='button';share.textContent='Поделиться через приложение ↗';
+   share.onclick=async()=>{
+     if(!message.value.trim())return;
+     try{await navigator.share({text:message.value})}
+     catch(err){if(err.name!=='AbortError')one('[data-contact-status]').textContent='Используйте копирование текста и выберите чат ниже.'}
+   };
+   share.dataset.analyticsEvent='share_open';
+   copy.after(share);
+ }
+})();
