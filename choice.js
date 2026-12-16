@@ -114,3 +114,17 @@
    copy.after(share);
  }
 })();
+
+
+(()=>{
+ const box=document.querySelector('#gallery-dialog'),photo=box?.querySelector('img');
+ if(!photo)return;
+ const full=document.createElement('a');
+ full.className='full-photo';full.target='_blank';full.rel='noopener';full.textContent='Фото целиком ↗';
+ full.setAttribute('aria-label','Открыть фотографию в полном размере в новой вкладке');
+ box.append(full);
+ function change(){if(photo.getAttribute('src'))full.href=photo.src;else full.removeAttribute('href')}
+ new MutationObserver(change).observe(photo,{attributeFilter:['src']});
+ change();
+})();
+
