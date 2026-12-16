@@ -1,0 +1,99 @@
+(() => {
+  const carousel = document.querySelector('.loom-works');
+  if (carousel) {
+    const slides = [...carousel.querySelectorAll('.loom-slide')];
+    const controls = carousel.querySelector('.loom-controls');
+    let index = 0;
+    const number = n => String(n).padStart(2,'0');
+    function move(step) {
+      slides[index].hidden = true;
+      index = (index + step + slides.length) % slides.length;
+      slides[index].hidden = false;
+      controls.querySelector('span').textContent = number(index+1)+' / '+number(slides.length);
+    }
+    controls.hidden = false;
+    controls.querySelectorAll('button').forEach((btn, i) => btn.onclick = () => move(i ? 1 : -1));
+    let swipe;
+    carousel.addEventListener('touchstart', e => { swipe = e.touches[0]; }, {passive:true});
+    carousel.addEventListener('touchend', e => {
+      if (!swipe || e.target.closest('button')) return;
+      const x = e.changedTouches[0].clientX - swipe.clientX;
+      if (Math.abs(x)>55 && Math.abs(x)>2*Math.abs(e.changedTouches[0].clientY-swipe.clientY)) move(x<0 ? 1 : -1);
+      swipe = null;
+    }, {passive:true});
+  }
+  const estimate = document.querySelector('.estimate-panel');
+  if (estimate) {
+    const [room,light,rail] = estimate.querySelectorAll('select');
+    const hints = ['Можно начать с общего фото окна, даже если точных размеров пока нет.',
+      'Для спальни важно, откуда утром попадает свет. Покажите на фото и верх окна, и края по бокам.',
+      'Захватите на фото мебель рядом с окном, чтобы подобрать цвет и длину штор.',
+      'Покажите, как открывается створка и занят ли подоконник. Это поможет подобрать модель для кухни.',
+      'Покажите расположение кровати и рабочего стола относительно окна.',
+      'Можно начать с одной комнаты. Для остальных попросите отдельный расчёт.',
+      'Снимите окно целиком, от потолка до пола.'];
+    const action = estimate.querySelector('[data-estimate]');
+    function update() {
+      estimate.querySelector('.estimate-tip').textContent = hints[room.selectedIndex];
+      action.dataset.brief = [
+        'Здравствуйте, Татьяна! Подскажите, пожалуйста, примерную стоимость пошива штор.',
+        room.selectedIndex ? 'Помещение — '+room.value.toLowerCase()+'.' : '',
+        light.selectedIndex ? 'Хочу '+light.value.toLowerCase()+'.' : 'Нужен совет по выбору модели и ткани.',
+        ['', 'Хочу оставить свой карниз.', 'Включите, пожалуйста, новый карниз в расчёт.'][rail.selectedIndex]
+      ].filter(Boolean).join('\n');
+    }
+    estimate.querySelectorAll('[hidden]').forEach(el => el.hidden = false);
+    estimate.addEventListener('change', update);
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(([entry]) => {
+        document.body.classList.toggle('estimate-active',entry.isIntersecting);
+      }, {rootMargin:'0px 0px -80px 0px'}).observe(estimate);
+    }
+    window.addEventListener('pageshow',update);
+    action.textContent = 'Подготовить сообщение ↗';
+    update();
+  }
+  const menuButton=document.querySelector('.menu-toggle');
+  const menuPanel=document.querySelector('#navigation');
+  if(menuButton && menuPanel) {
+    document.addEventListener('click', e => {
+      if(menuButton.getAttribute('aria-expanded')==='true' && !menuPanel.contains(e.target) && !menuButton.contains(e.target)) menuButton.click();
+    });
+    menuPanel.addEventListener('keydown', e => {
+      if(e.key==='Escape') menuButton.focus();
+    });
+  }
+  const galleryModal=document.getElementById('gallery-dialog');
+  if(!galleryModal) return;
+  const photos=[...document.querySelectorAll('button.project[id^="photo-"]')];
+  if(!photos.length) return;
+  const discuss=document.createElement('a');
+  discuss.className='button photo-ask';
+  discuss.href='#contact';
+  discuss.textContent='Обсудить эту работу ↗';
+  galleryModal.append(discuss);
+  function context(button,link) {
+    if(!button || !link) return;
+    link.dataset.photoId=button.id;
+    link.dataset.project=button.dataset.title.split(' · ')[0];
+  }
+  photos.forEach(button => {
+    context(button,button.closest('.media-item')?.querySelector('a[data-project]'));
+    button.addEventListener('click', () => context(button,discuss));
+  });
+  const image=galleryModal.querySelector('img');
+  function sync() {
+    const src=image?.getAttribute('src');
+    if(src) context(photos.find(p=>p.dataset.image===src && !p.closest('[hidden]')),discuss);
+  }
+  if(image) new MutationObserver(sync).observe(image,{attributes:true,attributeFilter:['src']});
+  function openLinkedPhoto() {
+    const selected=photos.find(button=>button.id===location.hash.slice(1));
+    if(!selected) return;
+    if(selected.closest('[hidden]')) selected.closest('[data-filter-gallery]')?.querySelector('[data-filter="all"]')?.click();
+    selected.focus({preventScroll:true});
+    selected.click();
+  }
+  openLinkedPhoto();
+  window.addEventListener('hashchange',openLinkedPhoto);
+})();

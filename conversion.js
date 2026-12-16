@@ -52,11 +52,12 @@
     const canonical = document.querySelector('link[rel="canonical"]')?.href || location.href;
     try {
       const base = new URL(canonical, location.href);
-      const requested = anchor?.dataset.projectUrl || anchor?.dataset.serviceUrl;
+      const photo = anchor?.dataset.photoId;
+      const requested = photo ? '' : anchor?.dataset.projectUrl || anchor?.dataset.serviceUrl;
       const selected = requested ? new URL(requested, base) : base;
       const url = /^https?:$/.test(selected.protocol) && selected.origin === base.origin ? selected : base;
       url.search = '';
-      url.hash = '';
+      url.hash = /^photo-[a-z0-9-]+$/.test(photo || '') ? photo : '';
       return url.href;
     } catch (_) {
       return location.origin + location.pathname;
@@ -81,7 +82,7 @@
     const label = project || service || pageLabel || (contextType !== 'general' ? clean(nearbyTitle) : '') || 'Подбор штор и текстиля';
     const partnership = anchor.hasAttribute('data-partnership');
     const title = dialog.querySelector('#contact-dialog-title');
-    if (title) title.textContent = partnership ? 'Обсудим сотрудничество' : 'Обсудим ваш интерьер';
+    if (title) title.textContent = partnership ? 'Обсудим сотрудничество' : anchor.dataset.brief ? 'Запрос на расчёт' : anchor.dataset.photoId ? 'Обсудить работу' : 'Обсудим ваш интерьер';
     const context = dialog.querySelector('[data-contact-context]');
     const message = dialog.querySelector('[data-contact-message]');
     if (context) context.textContent = 'Интересует: ' + label;
@@ -89,6 +90,11 @@
       message.value = partnership
         ? `Здравствуйте, Татьяна!\nХочу обсудить сотрудничество по интерьерному проекту. Могу прислать эскиз или визуализацию и рассказать о задачах.\n${canonicalUrl(anchor)}#designers`
         : `Здравствуйте, Татьяна!\nХочу обсудить «${label}».\n${canonicalUrl(anchor)}\n\nРасскажу о комнате и пришлю фотографии в переписке.`;
+      if (anchor.dataset.photoId) {
+        message.value = `Здравствуйте, Татьяна! Мне понравилась работа «${label}». Сколько будет стоить похожее оформление для моего окна?\n${canonicalUrl(anchor)}`;
+      } else if (anchor.dataset.brief) {
+        message.value = anchor.dataset.brief;
+      }
       message.readOnly = true;
       message.wrap = 'soft';
       message.style.overflowY = 'auto';
@@ -101,7 +107,7 @@
         link.setAttribute('data-direct-contact', '');
       });
     }
-    setStatus('Скопируйте запрос и вставьте его в выбранный мессенджер. Фотографии можно отправить уже в переписке.');
+    setStatus('Скопируйте текст, откройте чат и вставьте сообщение. В чате можно прикрепить фото окна.');
   }
 
   function openContact(anchor) {
@@ -114,6 +120,13 @@
       previousOverflow = document.documentElement.style.overflow;
       document.documentElement.style.overflow = 'hidden';
     }
+    const preview = dialog.querySelector('[data-contact-message]');
+    if (preview) {
+      preview.style.height = 'auto';
+      preview.style.height = Math.min(preview.scrollHeight+3, Math.max(160,window.innerHeight * .34))+'px';
+      preview.scrollTop = 0;
+    }
+    dialog.scrollTop = 0;
     const first = dialog.querySelector('[autofocus]') || dialog.querySelector('[data-contact-copy]') || dialog.querySelector('[data-contact-telegram]') || dialog.querySelector('.contact-dialog-close');
     first?.focus({ preventScroll: true });
     return true;
