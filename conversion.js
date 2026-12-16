@@ -57,7 +57,7 @@
       const selected = requested ? new URL(requested, base) : base;
       const url = /^https?:$/.test(selected.protocol) && selected.origin === base.origin ? selected : base;
       url.search = '';
-      url.hash = /^photo-[a-z0-9-]+$/.test(photo || '') ? photo : '';
+      url.hash = /^(photo|clip)-[a-z0-9-]+$/.test(photo || '') ? photo : '';
       return url.href;
     } catch (_) {
       return location.origin + location.pathname;
@@ -74,7 +74,7 @@
     const project = clean(anchor.dataset.project);
     const service = clean(anchor.dataset.service);
     // A generic CTA on a case/service page still belongs to that page's subject.
-    const pageName = new URL(canonicalUrl()).pathname.split('/').pop().replace(/^concept-\d{2}-/, '');
+    const pageName = new URL(canonicalUrl()).pathname.replace(/\/$/,'.html').split('/').pop().replace(/^concept-\d{2}-/, '');
     const pageType = /^(proekt|statya)-/.test(pageName) ? 'project' : /^(poshiv-shtor|rimskie-shtory|tekstilnoe-dekorirovanie|karniznye-sistemy)\.html$/.test(pageName) ? 'service' : 'general';
     const pageLabel = pageType === 'general' ? '' : clean(document.querySelector('main h1')?.textContent);
     contextType = anchor.hasAttribute('data-project') ? 'project' : anchor.hasAttribute('data-service') ? 'service' : pageType;

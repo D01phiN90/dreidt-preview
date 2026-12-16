@@ -53,7 +53,8 @@
         room.selectedIndex ? 'Помещение — '+room.value.toLowerCase()+'.' : '',
         measurements.length ? 'Примерные размеры одного окна — ' + measurements.join(', ') + '.' : '',
         light.selectedIndex ? 'Хочу '+light.value.toLowerCase()+'.' : 'Нужен совет по выбору модели и ткани.',
-        ['', 'Хочу оставить свой карниз.', 'Включите, пожалуйста, новый карниз в расчёт.'][rail.selectedIndex]
+        ['', 'Хочу оставить свой карниз.', 'Включите, пожалуйста, новый карниз в расчёт.'][rail.selectedIndex],
+        action.dataset.shortlist ? 'Мне понравились эти работы — '+action.dataset.shortlist : ''
       ].filter(Boolean).join('\n');
     }
     estimate.querySelectorAll('[hidden]').forEach(el => el.hidden = false);

@@ -47,6 +47,7 @@
     '<h2 id="shortlist-title">Моя подборка</h2><p>Скопируйте ссылку, чтобы сохранить подборку или показать её близким.</p>'+
     '<ul></ul><div class="shortlist-actions"><a class="button" href="#contact" data-selection-contact data-analytics-event="selection_request">Обсудить с Татьяной ↗</a>'+
     '<button type="button" data-share-list data-analytics-event="selection_copy">Скопировать ссылку</button></div>'+
+    '<a class="estimate-selection" data-brief-link>Добавить размеры к подборке →</a>'+
     '<input aria-label="Ссылка на подборку" type="text" readonly hidden><p role="status"></p>';
   const list=modal.querySelector('ul');
   const ask=modal.querySelector('[data-selection-contact]');
@@ -86,7 +87,7 @@
     const save=makeButton();
     const title=button.dataset.title.split(' · ')[0];
     const image=button.querySelector('img');
-    works.set(key,{button,title,image,save});
+    works.set(key,{button,title,image,save,category:card.dataset.category});
     const label=card.querySelector('.media-label');
     const row=document.createElement('div');
     row.className='save-row';
@@ -112,6 +113,15 @@
     fallback.hidden=true;
     status.textContent='';
     list.replaceChildren();
+    const categories=new Set([...selected].map(key=>works.get(key).category));
+    categories.delete('details');
+    const room=categories.size>1?'multi':[...categories][0];
+    const estimate=new URL(gallery.dataset.estimateUrl,location.href);
+    if(room) estimate.searchParams.set('room',room);
+    estimate.hash=['prices',...selected].join('~');
+    modal.querySelector('[data-brief-link]').href=estimate.href;
+    gallery.dataset.chosen=[...selected].join('~');
+    gallery.dispatchEvent(new Event('selectionchange'));
     for(const key of selected){
       const {title,image,button}=works.get(key);
       const li=document.createElement('li');

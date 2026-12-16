@@ -1,0 +1,30 @@
+.room-links,.room-note,.estimate-selection{color:var(--accent,var(--wine,#762834))}
+.room-links{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 2.4vw;margin:0 0 clamp(36px,5vw,74px);border-block:1px solid var(--line);padding:18px 0}
+.room-links a{display:flex;align-items:center;gap:clamp(10px,1.3vw,20px);color:inherit;text-decoration:none;font:400 clamp(20px,1.95vw,32px)/1.1 Atelier,Georgia,serif;letter-spacing:-.03em}
+.room-links img{object-fit:cover;width:clamp(48px,5vw,72px);height:auto;aspect-ratio:16/19}
+.room-links small{font:400 16px/1 Arial,sans-serif}
+.room-links a:hover span,.estimate-picked a:hover{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}
+.room-note:not([hidden]){display:flex;align-items:center;gap:12px 32px;justify-content:space-between;margin:16px 0;padding:16px 20px;background:var(--tint,#f2ebe1)}
+.room-note p,.rail-sketch p{font:400 14px/1.6 Montserrat,Arial,sans-serif;margin:0;max-width:70ch;color:var(--ink)}
+.room-note a{font-size:14px;flex-shrink:0}
+.estimate-selection{display:block;width:fit-content;margin:18px auto 4px;font:500 14px/1.4 Montserrat,Arial,sans-serif;text-decoration:underline;text-underline-offset:4px}
+.estimate-picked:not([hidden]){display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:14px;margin-bottom:20px}
+.estimate-picked button{background:none;color:inherit;padding:8px 0;cursor:pointer;border:none;font:inherit;font-size:12px;text-decoration:underline;text-underline-offset:3px}
+.estimate-picked div{display:flex;max-width:100%;width:100%;gap:6px;overflow:auto}
+.estimate-picked img{flex:none;width:58px;height:70px;object-fit:cover}
+.rail-sketch{display:flex;align-items:center;gap:18px;margin-block:14px}
+.rail-sketch svg{width:32%;max-width:160px;flex:none}
+.rail-sketch p{font-size:13px;color:inherit}
+@media(max-width:850px){
+.room-links{grid-template-columns:1fr 1fr;gap:14px 5vw}
+.room-note:not([hidden]){align-items:flex-start;flex-direction:column}
+}
+@media(max-width:520px){
+.room-links{gap:12px 10px;padding-block:14px}
+.room-links a{gap:8px;font-size:clamp(16px,4.7vw,21px)}
+.room-links img{width:clamp(36px,11vw,55px)}
+.room-links small{font-size:12px}
+.rail-sketch{gap:10px}
+.rail-sketch p{font-size:12px}
+}
+@media(max-width:365px){.room-links small{display:none}}
