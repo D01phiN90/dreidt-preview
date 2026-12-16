@@ -83,19 +83,26 @@
     const partnership = anchor.hasAttribute('data-partnership');
     const title = dialog.querySelector('#contact-dialog-title');
     if (title) title.textContent = partnership ? 'Обсудим сотрудничество' : anchor.dataset.brief ? 'Запрос на расчёт' : anchor.dataset.photoId ? 'Обсудить работу' : 'Обсудим ваш интерьер';
-    const context = dialog.querySelector('[data-contact-context]');
     const message = dialog.querySelector('[data-contact-message]');
-    if (context) context.textContent = 'Интересует: ' + label;
     if (message) {
-      message.value = partnership
-        ? `Здравствуйте, Татьяна!\nХочу обсудить сотрудничество по интерьерному проекту. Могу прислать эскиз или визуализацию и рассказать о задачах.\n${canonicalUrl(anchor)}#designers`
-        : `Здравствуйте, Татьяна!\nХочу обсудить «${label}».\n${canonicalUrl(anchor)}\n\nРасскажу о комнате и пришлю фотографии в переписке.`;
-      if (anchor.dataset.photoId) {
-        message.value = `Здравствуйте, Татьяна! Мне понравилась работа «${label}». Сколько будет стоить похожее оформление для моего окна?\n${canonicalUrl(anchor)}`;
-      } else if (anchor.dataset.brief) {
-        message.value = anchor.dataset.brief;
+      const byService = {
+        'poshiv-shtor.html': 'Хочу заказать шторы. Какие размеры нужны для предварительного расчёта по фото окна?',
+        'rimskie-shtory.html': 'Хочу заказать римскую штору. Поможете выбрать крепление и рассчитать стоимость вместе с механизмом?',
+        'karniznye-sistemy.html': 'Помогите подобрать карниз. Какие размеры и фото нужны, чтобы узнать стоимость карниза и установки?',
+        'tekstilnoe-dekorirovanie.html': 'Хочу заказать текстиль для дома. Подскажите, как снять размеры и подобрать ткань для расчёта стоимости?',
+        'kontakty.html': 'Хочу посмотреть образцы тканей в мастерской. Когда можно приехать?'
+      };
+      let request = byService[pageName] || 'Хочу подобрать шторы. Можно прислать фото окна и узнать примерную стоимость?';
+      if (partnership) {
+        request = 'Хочу обсудить пошив текстиля по дизайн-проекту. Какие материалы прислать для оценки стоимости и сроков?';
+      } else if (!anchor.dataset.photoId && pageName.startsWith('statya-')) {
+        request = `Хочу обсудить похожий заказ по вашей статье «${label}». Какие фото и размеры прислать?\n${canonicalUrl(anchor)}`;
+      } else if (anchor.dataset.photoId || project || pageType === 'project') {
+        request = `Мне понравилась работа «${label}». Сколько будет стоить похожий заказ?\n${canonicalUrl(anchor)}`;
       }
-      message.readOnly = true;
+      message.value = anchor.dataset.brief || `Здравствуйте, Татьяна!\n${request}`;
+      message.readOnly = false;
+      dialog.querySelector('[data-contact-copy]').disabled = false;
       message.wrap = 'soft';
       message.style.overflowY = 'auto';
       message.style.overflowWrap = 'anywhere';
@@ -107,7 +114,7 @@
         link.setAttribute('data-direct-contact', '');
       });
     }
-    setStatus('Скопируйте текст, откройте чат и вставьте сообщение. В чате можно прикрепить фото окна.');
+    setStatus('Скопируйте текст и вставьте его в чат с Татьяной. Фотографии можно приложить в чате.');
   }
 
   function openContact(anchor) {
@@ -145,7 +152,7 @@
         copied = true;
       }
     } catch (_) { /* User action still offers a selectable manual copy below. */ }
-    const currentRequest = dialog.open && contextVersion === request.version;
+    const currentRequest = dialog.open && contextVersion === request.version && message.value === request.text;
     if (!copied && currentRequest) {
       message.focus({ preventScroll: true });
       message.select();
@@ -161,10 +168,16 @@
       track('contact_copy_manual', request.type);
     }
     copying = false;
-    button.disabled = false;
+    button.disabled = !message.value.trim();
   }
 
   if (dialog) {
+    const field = dialog.querySelector('[data-contact-message]');
+    field?.addEventListener('input', () => {
+      const empty = !field.value.trim();
+      dialog.querySelector('[data-contact-copy]').disabled = empty || copying;
+      setStatus(empty ? 'Введите сообщение или откройте чат, чтобы написать Татьяне напрямую.' : 'Скопируйте изменённый текст и вставьте его в чат.');
+    });
     dialog.style.maxHeight = 'calc(100dvh - 32px)';
     dialog.style.overflowY = 'auto';
     dialog.querySelectorAll('.contact-dialog-close').forEach(button => button.addEventListener('click', () => dialog.close()));
@@ -182,6 +195,7 @@
       }
     });
     dialog.addEventListener('close', () => {
+      if (field) field.value = '';
       document.documentElement.style.overflow = previousOverflow;
       const target = returnFocus;
       returnFocus = null;
