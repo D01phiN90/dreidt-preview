@@ -82,7 +82,7 @@
     const label = project || service || pageLabel || (contextType !== 'general' ? clean(nearbyTitle) : '') || 'Подбор штор и текстиля';
     const partnership = anchor.hasAttribute('data-partnership');
     const title = dialog.querySelector('#contact-dialog-title');
-    if (title) title.textContent = partnership ? 'Обсудим сотрудничество' : anchor.dataset.brief ? 'Запрос на расчёт' : anchor.dataset.photoId ? 'Обсудить работу' : 'Обсудим ваш интерьер';
+    if (title) title.textContent = partnership ? 'Обсудим сотрудничество' : anchor.hasAttribute('data-visit') ? 'Выезд с образцами' : anchor.hasAttribute('data-selection-contact') ? 'Обсудить подборку' : anchor.dataset.brief ? 'Запрос на расчёт' : anchor.dataset.photoId ? 'Обсудить работу' : 'Обсудим ваш интерьер';
     const message = dialog.querySelector('[data-contact-message]');
     if (message) {
       const byService = {
@@ -93,7 +93,9 @@
         'kontakty.html': 'Хочу посмотреть образцы тканей в мастерской. Когда можно приехать?'
       };
       let request = byService[pageName] || 'Хочу подобрать шторы. Можно прислать фото окна и узнать примерную стоимость?';
-      if (partnership) {
+      if (anchor.hasAttribute('data-visit')) {
+        request = 'Хочу посмотреть образцы тканей у себя дома и обсудить замер. Сколько стоит выезд и когда можно договориться о встрече?';
+      } else if (partnership) {
         request = 'Хочу обсудить пошив текстиля по дизайн-проекту. Какие материалы прислать для оценки стоимости и сроков?';
       } else if (!anchor.dataset.photoId && pageName.startsWith('statya-')) {
         request = `Хочу обсудить похожий заказ по вашей статье «${label}». Какие фото и размеры прислать?\n${canonicalUrl(anchor)}`;

@@ -33,17 +33,41 @@
       'Можно начать с одной комнаты. Для остальных попросите отдельный расчёт.',
       'Снимите окно целиком, от потолка до пола.'];
     const action = estimate.querySelector('[data-estimate]');
+    const sizes = [...estimate.querySelectorAll('[data-dimension]')];
+    const warning = estimate.querySelector('[data-measure-warning]');
     function update() {
       estimate.querySelector('.estimate-tip').textContent = hints[room.selectedIndex];
+      const measurements = [];
+      let invalid = false;
+      sizes.forEach((field, i) => {
+        const val = field.value.trim().replace(',', '.');
+        const valid = !val || (/^\d{1,4}(\.\d)?$/.test(val) && Number(val) > 0);
+        field.setAttribute('aria-invalid', String(!valid));
+        if (!valid) invalid = true;
+        if (val && valid) measurements.push((i ? 'от карниза до пола ' : 'ширина карниза ') + String(Number(val)).replace('.', ',') + ' см');
+      });
+      if (warning) warning.textContent = invalid ? 'Проверьте размеры. Введите число в сантиметрах, например 250,5, или очистите поле.' : '';
+      action.setAttribute('aria-disabled', String(invalid));
       action.dataset.brief = [
         'Здравствуйте, Татьяна! Подскажите, пожалуйста, примерную стоимость пошива штор.',
         room.selectedIndex ? 'Помещение — '+room.value.toLowerCase()+'.' : '',
+        measurements.length ? 'Примерные размеры одного окна — ' + measurements.join(', ') + '.' : '',
         light.selectedIndex ? 'Хочу '+light.value.toLowerCase()+'.' : 'Нужен совет по выбору модели и ткани.',
         ['', 'Хочу оставить свой карниз.', 'Включите, пожалуйста, новый карниз в расчёт.'][rail.selectedIndex]
       ].filter(Boolean).join('\n');
     }
     estimate.querySelectorAll('[hidden]').forEach(el => el.hidden = false);
     estimate.addEventListener('change', update);
+    estimate.addEventListener('input', update);
+    action.addEventListener('click', event => {
+      update();
+      const problem = sizes.find(input=>input.getAttribute('aria-invalid') === 'true');
+      if(problem){
+        event.preventDefault();
+        problem.closest('details').open = true;
+        problem.focus();
+      }
+    });
     if ('IntersectionObserver' in window) {
       new IntersectionObserver(([entry]) => {
         document.body.classList.toggle('estimate-active',entry.isIntersecting);
