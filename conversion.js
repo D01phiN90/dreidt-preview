@@ -157,10 +157,11 @@
       dialog.querySelectorAll(`[data-contact-${channel}]`).forEach(link => {
         // Keep the real recipient. Copying is a reliable reserve across messenger clients.
         link.href = href;
+        if (channel==='telegram'||channel==='max') link.textContent='Скопировать и открыть '+(channel==='max'?'MAX':'Telegram');
         link.setAttribute('data-direct-contact', '');
       });
     }
-    setStatus('Скопируйте текст и вставьте его в чат с Татьяной. Фотографии можно приложить в чате.');
+    setStatus('Вставьте текст в чат и приложите фото окна. Отправку подтверждаете вы.');
   }
 
   function openContact(anchor) {
@@ -185,7 +186,7 @@
     return true;
   }
 
-  async function copyRequest(button) {
+  async function copyRequest(button, openingChat=false) {
     const message = dialog?.querySelector('[data-contact-message]');
     if (!message?.value || copying) return;
     const request = { text: message.value, type: contextType, version: contextVersion };
@@ -208,7 +209,7 @@
     }
     if (copied) {
       if (currentRequest) setStatus('Запрос скопирован. Откройте Telegram или MAX и вставьте его в сообщение Татьяне.');
-      track(eventName(button.dataset.analyticsEvent) || 'contact_message_copy', request.type);
+      if(!openingChat)track(eventName(button.dataset.analyticsEvent) || 'contact_message_copy', request.type);
     } else if (currentRequest) {
       setStatus('Автоматическое копирование недоступно. Текст выделен: скопируйте его через меню устройства или Ctrl+C.');
       track('contact_copy_manual', request.type);
@@ -219,6 +220,17 @@
 
   if (dialog) {
     const field = dialog.querySelector('[data-contact-message]');
+    const clipboardButton=dialog.querySelector('[data-contact-copy]');
+    for (const link of dialog.querySelectorAll('[data-contact-max],[data-contact-telegram]')) {
+      const channel=link.hasAttribute('data-contact-max')?'MAX':'Telegram';
+      const label=()=>{link.textContent=field?.value.trim()?'Скопировать и открыть '+channel:channel+' ↗';};
+      field?.addEventListener('input',label);
+      link.addEventListener('click',event=>{
+        if(!field?.value.trim() || event.defaultPrevented || event.ctrlKey || event.metaKey)return;
+        // Keep the normal link navigation inside the original tap.
+        void copyRequest(clipboardButton,true);
+      });
+    }
     field?.addEventListener('input', () => {
       const empty = !field.value.trim();
       dialog.querySelector('[data-contact-copy]').disabled = empty || copying;

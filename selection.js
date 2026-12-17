@@ -1,4 +1,4 @@
-/* Selections consist only of existing portfolio slugs. No persistent storage or external scripts. */
+/* Save public photo IDs in this browser only when the visitor asks. */
 (() => {
   'use strict';
   const widget = document.querySelector('.voices-widget');
@@ -44,7 +44,7 @@
   modal.id = 'shortlist';
   modal.setAttribute('aria-labelledby','shortlist-title');
   modal.innerHTML = '<button type="button" class="shortlist-close" aria-label="Закрыть подборку">×</button>'+
-    '<h2 id="shortlist-title">Моя подборка</h2><p>Скопируйте ссылку, чтобы сохранить подборку или показать её близким.</p>'+
+    '<h2 id="shortlist-title">Моя подборка</h2><p>Покажите подборку близким или обсудите её с Татьяной.</p>'+
     '<ul></ul><div class="shortlist-actions"><a class="button" href="#contact" data-selection-contact data-analytics-event="selection_request">Обсудить с Татьяной ↗</a>'+
     '<button type="button" data-share-list data-analytics-event="selection_copy">Скопировать ссылку</button></div>'+
     '<a class="estimate-selection" data-brief-link>Добавить размеры к подборке →</a>'+
@@ -53,6 +53,44 @@
   const ask=modal.querySelector('[data-selection-contact]');
   const status=modal.querySelector('[role=status]');
   const fallback=modal.querySelector('input');
+  const storageKey='dreidt:portfolio:photos:v1';
+  const remember=document.createElement('label');
+  remember.className='keep-list';
+  remember.innerHTML='<input type="checkbox" autocomplete="off" data-remember><span></span>';
+  const check=remember.firstChild;
+  const note=remember.lastChild;
+  const shareList=document.createElement('button');
+  shareList.type='button';
+  shareList.textContent='Поделиться подборкой ↗';
+  shareList.dataset.shareSelection='';
+  if(navigator.share)modal.querySelector('.shortlist-actions').append(shareList);
+  shareList.onclick=async()=>{
+    try{await navigator.share({title:'Шторы — подборка работ Драйдт',url:link()});}
+    catch(e){if(e.name!=='AbortError')modal.querySelector('[data-share-list]').click();}
+  };
+  list.after(remember);
+  function readSaved(){
+    try{
+      const ids=JSON.parse(localStorage.getItem(storageKey));
+      return Array.isArray(ids)?ids.filter(id=>works.has(id)):[];
+    }catch{return [];}
+  }
+  function updateNote(){
+    note.textContent=check.checked?'Сохранено в этом браузере. Снимите отметку, чтобы удалить.':
+      readSaved().length?'Заменить сохранённую подборку этой':'Запомнить подборку в этом браузере';
+  }
+  function save(){
+    try{
+      if(check.checked&&selected.size)localStorage.setItem(storageKey,JSON.stringify([...selected]));
+      else {localStorage.removeItem(storageKey);check.checked=false;}
+      status.textContent='';
+    }catch{
+      check.checked=readSaved().length>0 && !check.checked;
+      status.textContent='Браузер не разрешил изменить сохранённые данные. Скопируйте ссылку на подборку.';
+    }
+    updateNote();
+  }
+  check.onchange=save;
   document.body.append(tray,modal);
   gallery.querySelector('.selection-hint').hidden = false;
 
@@ -80,6 +118,7 @@
     else selected.add(key);
     gallery.dispatchEvent(new CustomEvent('worktoggle',{detail:{added:selected.has(key),button:works.get(key).button}}));
     render();
+    if(check.checked)save();
   }
   gallery.querySelectorAll('.media-item .project[id^="photo-"]').forEach(button=>{
     const key=button.id.slice(6);
@@ -164,6 +203,7 @@
   }
   function show() {
     if(!selected.size || modal.open) return;
+    updateNote();
     modal.showModal();
     list.scrollTop=0;
     modal.scrollTop=0;
@@ -192,11 +232,15 @@
     if(!location.hash.startsWith('#pick-'))return;
     const keys=location.hash.slice(6).split('~').filter(key=>works.has(key));
     if(!keys.length)return;
+    const saved=readSaved();
+    check.checked=!!saved.length && saved.join('~')===keys.join('~');
     selected.clear();
     keys.forEach(key=>selected.add(key));
     render();
     show();
   }
+  readSaved().forEach(key=>selected.add(key));
+  check.checked=selected.size>0;
   render();
   openSelection();
   window.addEventListener('hashchange',openSelection);

@@ -200,3 +200,15 @@ main .reading{margin-block:0}
  main #location address{margin-block:10px}
  main .wrap.reading{padding-block:0}
 }
+
+
+#shortlist .keep-list{display:flex;align-items:center;gap:12px;font:400 14px/1.45 Montserrat,Arial;margin:10px 0 16px;cursor:pointer;min-height:44px}
+#shortlist .keep-list input{display:block;width:21px;height:21px;flex-shrink:0;accent-color:var(--accent,#591721);margin:0;padding:0}
+#shortlist input[type=text],.send-work input{font-size:16px;max-width:100%;width:100%;padding:8px}
+.send-work button{font:400 14px/1.4 Montserrat,Arial;padding:9px 0;min-height:44px;background:transparent;color:inherit;border:0;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.send-work span:not(:empty){display:block;font:400 14px/1.4 Montserrat,Arial}
+#contact-dialog .messenger-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#contact-dialog .messenger-link{white-space:normal;line-height:1.35;justify-content:center;text-align:center;padding:10px 5px;font-size:14px}
+#gallery-dialog .send-work{width:100%;text-align:center}
+@media(max-width:760px){#gallery-dialog[open] img{max-height:calc(100dvh - 315px);min-height:140px;object-fit:contain}#gallery-dialog[open]{overflow-y:auto;max-height:97dvh}}
+

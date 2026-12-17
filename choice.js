@@ -124,6 +124,7 @@
        }
        choose();
        apply.onclick=()=>{
+         if(!estimate.dataset.suggestion)choose();
          panel.scrollIntoView({block:'start'});fields[0].focus({preventScroll:true});
        };
        copy.append(el('strong',name),el('p',tip+' '+extra),link,apply);
@@ -256,4 +257,43 @@
     bar.firstChild.onclick=()=>step(-1);bar.lastChild.onclick=()=>step(1);
     row.addEventListener('scroll',update,{passive:true});update();
   }
+})();
+
+(()=>{
+  const canonical=document.querySelector('link[rel=canonical]')?.href;
+  if(!canonical)return;
+  function offerShare(host,photo){
+    if(!host)return;
+    const container=document.createElement('div');
+    container.className='send-work';
+    const b=document.createElement('button');
+    b.type='button';
+    b.textContent=navigator.share?(photo?'Поделиться фото ↗':'Поделиться проектом ↗'):(photo?'Скопировать ссылку на фото':'Скопировать ссылку на проект');
+    const status=document.createElement('span');
+    status.setAttribute('role','status');
+    const fallback=document.createElement('input');
+    fallback.hidden=true;fallback.readOnly=true;
+    fallback.setAttribute('aria-label','Ссылка для копирования');
+    container.append(b,status,fallback);
+    host.append(container);
+    function reset(){status.textContent='';fallback.hidden=true;}
+    if(photo)new MutationObserver(reset).observe(photo,{attributeFilter:['src']});
+    b.onclick=async()=>{
+      reset();
+      const url=new URL(canonical);
+      if(photo){
+        const work=[...document.querySelectorAll('button.project[id]')].find(x=>x.dataset.image===photo.getAttribute('src'));
+        if(work)url.hash=work.id;
+      }
+      if(navigator.share){
+        try{await navigator.share({title:document.title,url:url.href});return}
+        catch(e){if(e.name==='AbortError')return}
+      }
+      try{await navigator.clipboard.writeText(url.href);status.textContent='Ссылка скопирована.'}
+      catch{fallback.hidden=false;fallback.value=url.href;fallback.select();status.textContent='Скопируйте выделенную ссылку.'}
+    };
+  }
+  offerShare(document.querySelector('.case-hero>div'));
+  const box=document.querySelector('#gallery-dialog');
+  if(box)offerShare(box,box.querySelector('img'));
 })();
