@@ -161,7 +161,7 @@
         link.setAttribute('data-direct-contact', '');
       });
     }
-    setStatus('Вставьте текст в чат и приложите фото окна. Отправку подтверждаете вы.');
+    setStatus('Вставьте текст в чат с Татьяной. При желании прикрепите фото окна перед отправкой.');
   }
 
   function openContact(anchor) {
@@ -208,7 +208,7 @@
       catch (_) { copied = false; }
     }
     if (copied) {
-      if (currentRequest) setStatus('Запрос скопирован. Откройте Telegram или MAX и вставьте его в сообщение Татьяне.');
+      if (currentRequest) setStatus('Запрос скопирован. Вставьте его в Telegram или MAX. Фото можно прикрепить там же.');
       if(!openingChat)track(eventName(button.dataset.analyticsEvent) || 'contact_message_copy', request.type);
     } else if (currentRequest) {
       setStatus('Автоматическое копирование недоступно. Текст выделен: скопируйте его через меню устройства или Ctrl+C.');

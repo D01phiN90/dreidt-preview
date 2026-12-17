@@ -239,3 +239,10 @@ main .reading{margin-block:0}
  .works-title{gap:12px}
  #compare .frame-demo video,#clip-tg-58-video-01 .frame-demo video{max-height:58svh}
 }
+
+.region-heading em{display:block;font-size:.81em;line-height:1.07}
+.estimate .estimate-panel .photo-handoff{font-size:14px;line-height:1.5;margin:12px 0 0;color:inherit}
+@media(min-width:761px){.loom .region-heading em{font-size:clamp(29px,3.8vw,60px)}.variant .v-copy .region-heading em{font-size:clamp(26px,3.4vw,55px)}}
+@media(max-width:760px){.loom .loom-head .region-heading em,.variant .v-copy .region-heading em{font-size:clamp(24px,7.6vw,43px)}.loom .loom-head{padding-block:19px 16px}.loom .loom-action{padding-block:14px 18px}}
+
+.estimate-panel a[data-estimate]{justify-content:center}.loom-action>small{margin-top:8px}
