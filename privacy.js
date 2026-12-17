@@ -1,25 +1,8 @@
 (() => {
   'use strict';
-  const banner = document.getElementById('pd-banner');
   const dialog = document.getElementById('pd-dialog');
-  if (!banner || !dialog) return;
+  if (!dialog) return;
   const settings = document.querySelector('.pd-settings');
-  const dock = document.querySelector('.mobile-contact');
-  const root = document.documentElement;
-  function layout(){
-    root.classList.toggle('pd-visible',!banner.hidden);
-    if(banner.hidden)return;
-    const height=dock?.offsetHeight||0;
-    banner.style.setProperty('--pd-dock',height?height+'px':'env(safe-area-inset-bottom, 0px)');
-    const space=Math.ceil(innerHeight-banner.getBoundingClientRect().top);
-    root.style.setProperty('--pd-space',space+'px');
-  }
-  if('ResizeObserver' in window){
-    const watcher=new ResizeObserver(layout);
-    watcher.observe(banner);
-    if(dock)watcher.observe(dock);
-  }
-  window.addEventListener('resize',layout);
   const map = document.querySelector('.pd-map');
   const panel = map?.closest('.map-panel');
   const widget = document.querySelector('.voices-widget');
@@ -48,13 +31,13 @@
       panel.querySelector('.map-placeholder').hidden=false;
     }
     host?.replaceChildren();
+    if(widget)widget.open=false;
   }
   function refresh(){
     const state=read();
     const allowed=state?.value==='yes';
     if (!allowed) stop();
-    banner.hidden=!!state;
-    layout();
+    if(map)map.setAttribute('aria-haspopup',allowed?'false':'dialog');
     dialog.querySelector('[data-pd-current]').textContent=allowed?'Вы разрешили показ карты и отзывов.':
       state?'Вы отказались от подключения Яндекс Карт.':'Вы пока не дали согласие.';
     settings.querySelector('[data-pd-status]').textContent=state?
@@ -75,7 +58,8 @@
       frame.hidden=false;
       panel.querySelector('.map-placeholder').hidden=true;
     }
-    if(target==='reviews' && widget?.open && !host.childElementCount){
+    if(target==='reviews' && widget && !host.childElementCount){
+      widget.open=true;
       const frame=document.createElement('iframe');
       frame.title='Отзывы о мастерской Драйдт на Яндекс Картах';
       frame.referrerPolicy='no-referrer';
@@ -108,11 +92,16 @@
   dialog.querySelector('[data-pd-close]').onclick=()=>{cancel();dialog.close()};
   dialog.addEventListener('cancel',cancel);
   if(map){map.hidden=false;map.addEventListener('click',()=>load('map'));}
-  widget?.addEventListener('toggle',()=>{if(widget.open)load('reviews')});
+  // A browser can expand details on its own (history, find in page).
+  // Only an explicit activation may request consent or start a new embed.
+  widget?.querySelector('summary')?.addEventListener('click',event=>{
+    if(event.defaultPrevented || widget.open || host.childElementCount)return;
+    event.preventDefault();
+    load('reviews');
+  });
   window.addEventListener('storage',e=>{
     if(e.key!==null && e.key!==key)return;
     ephemeral=false;memory=null;refresh();
-    if(read()?.value!=='yes' && widget)widget.open=false;
   });
   window.addEventListener('pageshow',refresh);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
