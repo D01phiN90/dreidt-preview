@@ -212,3 +212,30 @@ main .reading{margin-block:0}
 #gallery-dialog .send-work{width:100%;text-align:center}
 @media(max-width:760px){#gallery-dialog[open] img{max-height:calc(100dvh - 315px);min-height:140px;object-fit:contain}#gallery-dialog[open]{overflow-y:auto;max-height:97dvh}}
 
+
+
+.fabric-guide,.frame-demo{scroll-margin-top:30px}
+.fabric-guide{padding-block:52px}
+.fabric-guide>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,3vw,50px);margin-top:24px}
+.fabric-guide article{display:flex;flex-direction:column;align-items:flex-start}
+.fabric-guide h3{margin:22px 0 12px;font:400 clamp(27px,2.4vw,36px)/1.1 Atelier,Georgia,serif}
+.fabric-guide p:not(.eyebrow),.fabric-guide strong{line-height:1.55;font-size:16px}
+.fabric-guide p:not(.eyebrow){margin:7px 0 16px}
+.fabric-guide .text-link{margin-top:auto}
+.fabric-view{width:100%;font-size:14px}
+.fabric-view img{width:100%;height:auto;aspect-ratio:1.2;object-fit:cover;margin-bottom:10px;display:block}
+.fabric-jump a{white-space:normal;line-height:1.5}
+.case-hero .compare-now{display:block;width:fit-content;margin:6px 0 16px}
+.frame-switch{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-block:12px}
+.frame-switch button{cursor:pointer;min-height:44px;flex:auto;background:transparent;color:inherit;font:500 14px/1.35 Montserrat,Arial,sans-serif;border:1px solid currentColor;padding:8px}
+.frame-switch button[aria-pressed=true]{color:white;background:var(--accent,#591721)}
+.frame-switch span:not(:empty){width:100%;font-size:14px;text-align:center}
+.frame-demo{min-width:0;width:100%;align-self:start}
+#compare .frame-demo video,#clip-tg-58-video-01 .frame-demo video{width:100%;max-height:68vh;max-height:68svh;display:block;object-fit:contain;aspect-ratio:3/4;background:#241e1c}
+.works-title{flex-wrap:wrap}
+@media(max-width:760px){
+ .fabric-guide>div{grid-template-columns:1fr;gap:40px}
+ .fabric-guide{padding-block:34px}
+ .works-title{gap:12px}
+ #compare .frame-demo video,#clip-tg-58-video-01 .frame-demo video{max-height:58svh}
+}

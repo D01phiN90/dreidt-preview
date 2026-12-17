@@ -297,3 +297,61 @@
   const box=document.querySelector('#gallery-dialog');
   if(box)offerShare(box,box.querySelector('img'));
 })();
+
+(()=>{
+  for(const a of document.querySelectorAll('[data-fabric]')){
+    const photo=a.closest('article').querySelector('.fabric-view');
+    a.dataset.brief+='\n'+new URL(photo.getAttribute('href'),document.querySelector('link[rel=canonical]').href).href;
+  }
+  for(const video of document.querySelectorAll('#compare video,#clip-tg-58-video-01 video')){
+    const controls=document.createElement('div');
+    controls.className='frame-switch';
+    controls.setAttribute('role','group');controls.setAttribute('aria-label','Сравнить кадры одного окна');
+    const status=document.createElement('span');status.setAttribute('role','status');
+    let desired=null;
+    let localVideo=false;
+    const marks=[['До навески',2],['С тюлем',6],['Портьеры закрыты',15]];
+    async function seek(){
+      if(desired===null||video.readyState<1)return;
+      video.pause();
+      if(!localVideo && video.seekable.length && !video.seekable.end(0) && video.currentSrc){
+        // A server without byte ranges may report a seekable end of zero.
+        localVideo=true;
+        try{
+          const res=await fetch(video.currentSrc,{mode:'same-origin'});
+          if(!res.ok)throw Error();
+          const bytes=await res.blob();
+          if(desired===null){localVideo=false;return;}
+          video.src=URL.createObjectURL(bytes);
+        }catch{
+          localVideo=false;desired=null;
+          status.textContent='Не удалось перейти к кадру. Включите видео целиком.';
+        }
+        return;
+      }
+      video.currentTime=desired;
+    }
+    function sync(){
+      marks.forEach(([,time],i)=>controls.children[i].setAttribute('aria-pressed',String(video.paused&&Math.abs(video.currentTime-time)<0.16)));
+    }
+    for(const [name,time] of marks){
+      const b=document.createElement('button');b.type='button';b.textContent=name;
+      b.onclick=()=>{
+        video.pause();desired=time;
+        if(video.readyState<1){
+          status.textContent='Загружаем видео…';video.preload='auto';
+          if(video.networkState!==video.NETWORK_LOADING)video.load();
+        }else seek();
+      };
+      controls.append(b);
+    }
+    controls.append(status);
+    video.addEventListener('loadedmetadata',seek);
+    video.addEventListener('seeked',()=>{desired=null;status.textContent='';sync()});
+    video.addEventListener('play',()=>{desired=null;status.textContent='';sync()});
+    video.addEventListener('error',()=>{status.textContent='Видео недоступно. Откройте исходную публикацию.'});
+    sync();
+    const group=document.createElement('div');group.className='frame-demo';
+    video.before(group);group.append(video,controls);
+  }
+})();
