@@ -24,7 +24,8 @@
   }
   const estimate = document.querySelector('.estimate-panel');
   if (estimate) {
-    const [room,light,rail] = estimate.querySelectorAll('select');
+    const [room,light,rail] = ['room','light','rail'].map(key=>estimate.querySelector('[data-choice="'+key+'"]'));
+    const model=estimate.querySelector('[data-model]');
     const hints = ['Можно начать с общего фото окна, даже если точных размеров пока нет.',
       'Для спальни важно, откуда утром попадает свет. Покажите на фото и верх окна, и края по бокам.',
       'Захватите на фото мебель рядом с окном, чтобы подобрать цвет и длину штор.',
@@ -36,7 +37,8 @@
     const sizes = [...estimate.querySelectorAll('[data-dimension]')];
     const warning = estimate.querySelector('[data-measure-warning]');
     function update() {
-      estimate.querySelector('.estimate-tip').textContent = hints[room.selectedIndex];
+      const roman=model?.value==='roman';
+      estimate.querySelector('.estimate-tip').textContent = roman?'Для римской шторы пригодятся два снимка окна — с закрытой и приоткрытой створкой.':hints[room.selectedIndex];
       const measurements = [];
       let invalid = false;
       sizes.forEach((field, i) => {
@@ -44,17 +46,18 @@
         const valid = !val || (/^\d{1,4}(\.\d)?$/.test(val) && Number(val) > 0);
         field.setAttribute('aria-invalid', String(!valid));
         if (!valid) invalid = true;
-        if (val && valid) measurements.push((i ? 'от карниза до пола ' : 'ширина карниза ') + String(Number(val)).replace('.', ',') + ' см');
+        const measure=roman?['ширина проёма ','высота проёма ']:['ширина карниза ','от карниза до пола '];
+        if (val && valid) measurements.push(measure[i] + String(Number(val)).replace('.', ',') + ' см');
       });
       if (warning) warning.textContent = invalid ? 'Проверьте размеры. Введите число в сантиметрах, например 250,5, или очистите поле.' : '';
       action.setAttribute('aria-disabled', String(invalid));
       action.dataset.brief = [
-        'Здравствуйте, Татьяна! Подскажите, пожалуйста, примерную стоимость пошива штор.',
+        roman?'Здравствуйте, Татьяна! Сколько примерно стоит римская штора с механизмом?':'Здравствуйте, Татьяна! Подскажите, пожалуйста, примерную стоимость пошива штор.',
         room.selectedIndex ? 'Помещение — '+room.value.toLowerCase()+'.' : '',
         measurements.length ? 'Примерные размеры одного окна — ' + measurements.join(', ') + '.' : '',
         light.selectedIndex ? 'Хочу '+light.value.toLowerCase()+'.' : 'Нужен совет по выбору модели и ткани.',
-        ['', 'Хочу оставить свой карниз.', 'Включите, пожалуйста, новый карниз в расчёт.'][rail.selectedIndex],
-        ...[...estimate.querySelectorAll('.scope input:checked')].map(field=>'Укажите отдельно — '+field.value.toLowerCase()+'.'),
+        roman?'':['', 'Хочу оставить свой карниз.', 'Включите, пожалуйста, новый карниз в расчёт.'][rail.selectedIndex],
+        ...[...estimate.querySelectorAll('.scope input:checked:not(:disabled)')].map(field=>'Укажите отдельно — '+field.value.toLowerCase()+'.'),
         action.dataset.suggestion || '',
         action.dataset.shortlist ? 'Мне понравились эти работы — '+action.dataset.shortlist : ''
       ].filter(Boolean).join('\n');

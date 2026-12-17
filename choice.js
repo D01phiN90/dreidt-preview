@@ -5,21 +5,62 @@
  if(panel){
    const scope=one('.scope',panel);
    const rail=one('[data-choice=rail]',panel);
+   const model=one('[data-model]',panel);
+   const sketch=one('.rail-sketch',panel),help=one('.measure-help',panel);
+   const inputs=[...panel.querySelectorAll('[data-dimension]')];
+   const original=[sketch.innerHTML,help.textContent];
+   const originals=inputs.map(i=>[i.parentElement.firstChild.nodeValue,i.placeholder]);
+   const romanSketch='<svg viewBox="0 0 170 128" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M25 25h100v86H25zM19 113h112M75 62v49M25 37h100M25 49h100M25 61h100M25 10v9M125 10v9M25 14h100m-95-3-5 3 5 3m90-6 5 3-5 3M134 25h10M134 111h10M139 25v86m-3-81 3-5 3 5m-6 76 3 5 3-5"/></svg><p>Измерьте ширину между откосами и высоту от верха проёма до подоконника. Припуски добавлять не нужно.</p>';
+   const values=new Map();
+   let last='drape';
+   if(model){
+     const keys=location.hash.split('~').slice(1);
+     if(new URL(location.href).searchParams.get('model')==='roman'||keys.some(key=>['maps-roman','atelier-roman'].includes(key)))model.value='roman';
+   }
    scope.hidden=false;
    const mount=scope.querySelectorAll('input')[2];
    function sync(){
-     mount.disabled=rail.selectedIndex===1;
+     const roman=model?.value==='roman',next=roman?'roman':'drape';
+     rail.parentElement.hidden=roman;
+     mount.disabled=!roman && rail.selectedIndex===1;
      if(mount.disabled)mount.checked=false;
      mount.parentElement.hidden=mount.disabled;
+     if(next!==last){
+       values.set(last,inputs.map(i=>i.value));
+       last=next;
+       sketch.innerHTML=roman?romanSketch:original[0];
+       help.textContent=roman?'Достаточно примерных размеров одного проёма. Можно оставить оба поля пустыми.':original[1];
+       inputs.forEach((input,i)=>{
+         const [label,example]=roman?[['Ширина проёма, см','Например, 140'],['Высота проёма, см','Например, 155']][i]:originals[i];
+         input.parentElement.firstChild.nodeValue=label;
+         input.placeholder=example;
+         input.value=values.get(next)?.[i]||'';
+       });
+       mount.value=roman?'Установка механизма':'Монтаж карниза';
+       mount.nextSibling.nodeValue=mount.value;
+     }
    }
-   rail.addEventListener('change',sync);sync();
+   rail.addEventListener('change',sync);
+   model?.addEventListener('change',sync);
+   window.addEventListener('pageshow',()=>{sync();panel.dispatchEvent(new Event('change'))});
+   sync();panel.dispatchEvent(new Event('change'));
+   const budget=one('[data-budget]');
+   if(budget){
+     const originalBrief=budget.dataset.brief;
+     budget.addEventListener('click',()=>{
+       const request=one('[data-estimate]',panel);
+       budget.dataset.brief=originalBrief+(model?.value==='roman'?' Интересует римская штора с механизмом.':'')+
+         (request.dataset.suggestion?'\n'+request.dataset.suggestion:'')+(request.dataset.shortlist?'\n'+request.dataset.shortlist:'');
+     });
+   }
  }
  if(finder && panel){
    finder.hidden=false;
    const {items,portfolio}=JSON.parse(one('#room-catalog').textContent);
    const host=one('.advice',finder);
    const estimate=one('[data-estimate]',panel);
-   const fields=[...panel.querySelectorAll('select')];
+   const fields=[...panel.querySelectorAll('select[data-choice]')];
+   const model=one('[data-model]',panel);
    const options=[
     [['Спальня','maps-master-bedroom'],['Гостиная','maps-peach-curtains'],['Кухня','maps-kitchen-wave'],['Детская','maps-kids-grey']],
     [['Затемнить комнату','maps-hand-pleats'],['Сохранить свет','maps-dining-tulle'],['Скрыть окно от взглядов','work-grey'],['Связать шторы с интерьером','maps-blue-bedspread']],
@@ -44,7 +85,14 @@
        options[step].forEach(([name,key],i)=>{
          const btn=el('button','');btn.type='button';
          btn.append(picture(key),el('span',name));
-         btn.onclick=()=>{answers.push(i);render()};
+         btn.onclick=()=>{
+           answers.push(i);
+           if(step<2){
+             fields[step].selectedIndex=i+1;
+             fields[step].dispatchEvent(new Event('change',{bubbles:true}));
+           }
+           render();
+         };
          grid.append(btn);
        });
        host.append(grid);
@@ -59,7 +107,11 @@
        const copy=el('div','');
        const link=el('a','Рассмотреть пример ↗');link.href=portfolio+'#photo-'+key;link.className='text-link';
        const apply=el('button','Перейти к расчёту ↓');apply.type='button';apply.className='button';apply.dataset.analyticsEvent='finder_apply';
-       apply.onclick=()=>{
+       function choose(){
+         if(model){
+           model.value=narrow?'roman':'drape';
+           model.dispatchEvent(new Event('change',{bubbles:true}));
+         }
          fields[0].selectedIndex=r+1;fields[1].selectedIndex=g+1;
          fields[0].dispatchEvent(new Event('change',{bubbles:true}));
          estimate.dataset.suggestion='Хочу обсудить вариант «'+name+'». Пример из портфолио — '+new URL(link.getAttribute('href'),one('link[rel=canonical]').href).href;
@@ -69,6 +121,9 @@
          one('.fit-picked',panel)?.remove();
          hint.append(clear);panel.prepend(hint);
          panel.dispatchEvent(new Event('change'));
+       }
+       choose();
+       apply.onclick=()=>{
          panel.scrollIntoView({block:'start'});fields[0].focus({preventScroll:true});
        };
        copy.append(el('strong',name),el('p',tip+' '+extra),link,apply);
@@ -76,11 +131,11 @@
      }
      if(step){
        const back=el('button','← Назад');back.type='button';back.className='fit-back';
-       back.onclick=()=>{answers.pop();render()};host.append(back);
+       back.onclick=()=>{answers.pop();delete estimate.dataset.suggestion;one('.fit-picked',panel)?.remove();panel.dispatchEvent(new Event('change'));render()};host.append(back);
      }
      if(focus)title.focus();
    }
-   fields.slice(0,2).forEach(field=>field.addEventListener('change',()=>{
+   [...fields.slice(0,2),model].filter(Boolean).forEach(field=>field.addEventListener('change',()=>{
      delete estimate.dataset.suggestion;one('.fit-picked',panel)?.remove();
    }));
    finder.addEventListener('toggle',()=>{if(finder.open && !host.childElementCount)render(false)});
