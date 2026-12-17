@@ -71,7 +71,6 @@
     if (!works.has(key)) return;
     const on=selected.has(key);
     button.setAttribute('aria-pressed',String(on));
-    button.dataset.analyticsEvent = on ? 'selection_remove' : 'selection_add';
     button.setAttribute('aria-label',(on?'Убрать из подборки — ':'В подборку — ')+works.get(key).title);
     button.querySelector('span').textContent=on?'В подборке':'В подборку';
   }
@@ -79,6 +78,7 @@
     if (!works.has(key)) return;
     if (selected.has(key)) selected.delete(key);
     else selected.add(key);
+    gallery.dispatchEvent(new CustomEvent('worktoggle',{detail:{added:selected.has(key),button:works.get(key).button}}));
     render();
   }
   gallery.querySelectorAll('.media-item .project[id^="photo-"]').forEach(button=>{

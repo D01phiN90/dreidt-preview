@@ -29,12 +29,13 @@
   const clean = (value, limit = 180) => String(value || '').replace(/\s+/g, ' ').trim().slice(0, limit);
   const eventName = value => /^[a-z][a-z0-9_]{0,63}$/.test(value || '') ? value : null;
 
-  function track(name, type = contextType) {
+  function track(name, type = contextType, forward = true) {
     if (!eventName(name)) return;
     // Public page path and category only; never a message, phone number, query or referrer.
     const item = { event: name, context_type: type, page: location.pathname, time: Date.now() };
     events.push(item);
     if (events.length > 100) events.shift();
+    if(!forward)return;
     const configured = window.DREIDT_METRIKA_ID;
     const id = typeof configured === 'number' ? configured : /^\d+$/.test(String(configured || '')) ? Number(configured) : 0;
     if (Number.isSafeInteger(id) && id > 0 && typeof window.ym === 'function') {
@@ -47,6 +48,49 @@
     // The bounded queue is volatile. It is not uploaded or persisted by this script.
     getEvents: () => events.map(item => ({ ...item }))
   });
+
+  // Only public catalog keys and fixed options. Ignore restored state and form values.
+  const portfolio=document.querySelector('[data-filter-gallery]');
+  const estimate=document.querySelector('.estimate-panel');
+  const allowedRooms=['all','bedroom','living','kitchen','kids','multi','details','other'];
+  const roomEvent=key=>{if(allowedRooms.includes(key))track('room_select',key)};
+  const catalogKey=button=>{
+    const key=button?.id.replace(/^photo-/,'');
+    return /^[a-z0-9-]{1,48}$/.test(key||'')?key:'portfolio';
+  };
+  if(portfolio){
+    track('portfolio_view','portfolio');
+    portfolio.addEventListener('click',event=>{
+      if(!event.isTrusted)return;
+      const filter=event.target.closest('[data-filter]');
+      if(filter)roomEvent(filter.dataset.filter);
+      const work=event.target.closest('.project');
+      if(work)track('photo_view',catalogKey(work));
+    });
+    const first=new URL(location.href).searchParams.get('room');
+    if(allowedRooms.includes(first))track('room_landing',first);
+    portfolio.addEventListener('worktoggle',event=>{
+      const {added,button}=event.detail;
+      track(added?'selection_add':'selection_remove',catalogKey(button));
+    });
+  }
+  document.querySelectorAll('.room-links a').forEach(link=>link.addEventListener('click',()=>roomEvent(new URL(link.href).searchParams.get('room'))));
+  if(estimate){
+    let started=false;
+    estimate.addEventListener('input',event=>{
+      if(!event.isTrusted)return;
+      if(!started){track('estimate_edit','estimate');started=true}
+      if(event.target.matches('[data-choice=room]'))roomEvent(['all','bedroom','living','kitchen','kids','multi','other'][event.target.selectedIndex]);
+    });
+  }
+  document.querySelector('.finder')?.addEventListener('toggle',event=>{
+    if(event.target.open)track('finder_open','finder');
+  });
+  document.querySelector('.finder')?.addEventListener('click',event=>{
+    if(event.target.closest('.option-grid button') && document.querySelector('.fit-result'))track('finder_result','finder');
+  });
+  // media.js already forwards this goal when the owner configures a counter.
+  document.querySelectorAll('video').forEach(v=>v.addEventListener('play',()=>track('portfolio_video_play','video',false)));
 
   function canonicalUrl(anchor) {
     const canonical = document.querySelector('link[rel="canonical"]')?.href || location.href;
@@ -233,13 +277,14 @@
       let channel = null;
       if (href.startsWith(CONTACTS.phone) || href.startsWith('tel:')) channel = 'contact_phone';
       else if (href.startsWith(CONTACTS.telegram)) channel = 'contact_telegram';
-      else if (href.startsWith('https://max.ru/')) channel = 'contact_max';
+      else if (href.startsWith(CONTACTS.max)) channel = 'contact_max';
       if (channel) {
         track(eventName(anchor.dataset.analyticsEvent) || channel, dialog?.contains(anchor) ? contextType : 'general');
         return;
       }
     }
     const marked = target.closest('[data-analytics-event]');
-    if (marked) track(marked.dataset.analyticsEvent, 'general');
+    if (!marked || (marked.matches('summary') && marked.parentElement.open)) return;
+    track(marked.dataset.analyticsEvent, 'general');
   });
 })();
