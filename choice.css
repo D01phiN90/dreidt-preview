@@ -147,3 +147,56 @@ button,a,summary{forced-color-adjust:auto}
 .estimate{gap:16px}
 }
 
+
+
+/* Designer and shorter paths through the home page */
+.intro-tailor{display:flex;align-items:center;justify-content:center;gap:clamp(16px,4vw,70px);padding-block:36px;border-block:1px solid var(--line);margin-block:20px}
+.intro-tailor img{width:clamp(115px,16vw,205px);height:auto;object-fit:cover;object-position:center 30%}
+.intro-tailor h2,.call-first h1{font:400 clamp(30px,4vw,58px)/1.07 Atelier,Georgia,serif;letter-spacing:-.03em;margin:0}
+.intro-tailor p{font-size:clamp(15px,1.3vw,18px);line-height:1.55;max-width:510px;margin:12px 0}
+.intro-tailor>div>div,.loom .loom-action>div{display:flex;align-items:center;flex-wrap:wrap;gap:6px 21px}
+.intro-tailor a,.call-first a{display:inline-flex;align-items:center;min-height:44px;font-size:15px;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}
+.call-first{padding-top:26px}.call-first a{font-size:21px;margin-top:12px}
+main .call-first+.location-grid{padding-top:16px;margin-top:0}
+.location-grid .address-title{font-size:26px;margin:4px 0 12px}
+.reading>summary,.prep-fold>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:15px;cursor:pointer;font:400 clamp(21px,2.4vw,34px)/1.23 Atelier,Georgia,serif;letter-spacing:-.02em;padding-block:22px;border-top:1px solid var(--line)}
+.reading>summary::-webkit-details-marker,.prep-fold>summary::-webkit-details-marker{display:none}
+.reading>summary:after,.prep-fold>summary:after{content:'+';font:400 22px Arial}
+.reading[open]>summary:after,.prep-fold[open]>summary:after{content:'−'}
+.reading>.wrap{width:100%;margin-inline:0}
+.prep-fold>summary{font-size:23px}
+main .reading{margin-block:0}
+.shelf-controls{display:none}
+@media(max-width:760px){
+ main .intro-tailor{margin-block:4px 0;padding-block:21px;align-items:flex-start}
+ .intro-tailor img{width:32%;height:auto;aspect-ratio:3/4.5}
+ .intro-tailor h2{font-size:clamp(23px,6.6vw,32px)}
+ .intro-tailor p{font-size:14px;line-height:1.5;margin:8px 0}
+ .intro-tailor>div>div{gap:0 12px}
+ .intro-tailor a{font-size:14px;min-height:40px}
+ .loom .loom-action>div{gap:0 15px}
+ .loom .loom-action .text-link{font-size:14px;min-height:42px}
+ main #projects,main #services,main #location,main .faq,main .contact,main #reviews,main #prices{padding-block:38px;margin-block:0}
+ main #projects .work-shelf,main #reviews .work-shelf{display:grid;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:90%;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;margin:0;padding:0 0 10px;scrollbar-width:thin}
+ main .work-shelf>*{grid-column:auto!important;grid-row:auto!important;scroll-snap-align:start;min-width:0;margin:0!important;width:100%}
+ main #projects .section-heading,main #projects .v-heading,main #reviews .voices-top{margin-bottom:3px;padding-bottom:0}
+ .shelf-controls{display:flex;align-items:center;justify-content:flex-end;gap:2px;font:400 14px Montserrat,Arial;margin-block:2px 6px}
+ .shelf-controls button{display:inline-grid;place-items:center;width:46px;height:44px;background:transparent;color:inherit;border:0;cursor:pointer;font:400 24px Georgia,serif}
+ main #projects .case-photo{aspect-ratio:1.06;height:auto}
+ main #projects .case-copy{padding:18px 0}
+ main #projects .case-copy .eyebrow{display:none}
+ main #projects .case-copy h3{margin-top:0;font-size:25px}
+ main #projects .case-copy p,main #services .refined-service-grid p{font-size:15px;line-height:1.48;margin-block:9px}
+ main #services .refined-service-grid a{padding-block:16px;min-height:0;gap:4px 10px;height:auto}
+ main #services .refined-service-grid h3{margin-block:3px;font-size:24px}
+ main #services .section-heading,main .faq>div:first-child{margin-bottom:12px}
+ main .faq summary{font-size:18px;line-height:1.32;padding-block:15px}
+ main .faq,main .contact-grid,main #location{gap:22px}
+ main .contact .contact-preparation{padding-block:14px}
+ main #location .map-panel{min-height:255px}
+ main #location .map-placeholder{padding:20px}
+ main .call-first+#location{padding-top:8px}
+ main #location .address-title{margin:0 0 8px}
+ main #location address{margin-block:10px}
+ main .wrap.reading{padding-block:0}
+}

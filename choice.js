@@ -223,3 +223,37 @@
   document.querySelectorAll('.loom-slide[hidden] img').forEach(img=>img.fetchPriority='low');
 })();
 
+
+(()=>{
+  function openSection(){
+    const target=document.getElementById(location.hash.slice(1));
+    const group=target?.closest('details.reading');
+    if(group&&!group.open){group.open=true;target.scrollIntoView();}
+  }
+  openSection();window.addEventListener('hashchange',openSection);
+  for(const row of document.querySelectorAll('#projects .featured-grid,#projects .v-projects,#reviews .voices-list')){
+    const items=[...row.children];
+    if(items.length<2)continue;
+    row.classList.add('work-shelf');
+    const bar=document.createElement('div');
+    bar.className='shelf-controls';
+    const isReview=row.classList.contains('voices-list');
+    const label=isReview?'отзыв':'проект';
+    bar.innerHTML='<button type="button" aria-label="Предыдущий '+label+'">←</button><span aria-live="polite"></span><button type="button" aria-label="Следующий '+label+'">→</button>';
+    row.before(bar);
+    let at=0;
+    function update(){
+      const left=row.getBoundingClientRect().left;
+      at=items.reduce((best,e,i)=>Math.abs(e.getBoundingClientRect().left-left)<Math.abs(items[best].getBoundingClientRect().left-left)?i:best,0);
+      if(row.scrollLeft>0&&row.scrollWidth-row.scrollLeft-row.clientWidth<3)at=items.length-1;
+      const title=(at+1)+' / '+items.length;
+      if(bar.children[1].textContent!==title)bar.children[1].textContent=title;
+    }
+    function step(n){
+      const next=items[(at+n+items.length)%items.length];
+      row.scrollBy({left:next.getBoundingClientRect().left-row.getBoundingClientRect().left,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+    }
+    bar.firstChild.onclick=()=>step(-1);bar.lastChild.onclick=()=>step(1);
+    row.addEventListener('scroll',update,{passive:true});update();
+  }
+})();
