@@ -188,6 +188,17 @@
 
 (()=>{
   const media=document.querySelectorAll('video[data-large-poster]');
+  // Some mobile engines evaluate <source media> against the initial layout viewport.
+  function selectMobileMedia(){
+    if(!matchMedia('(max-width: 600px)').matches && !navigator.connection?.saveData)return;
+    for(const video of media){
+      const source=video.querySelector('source[media*="600px"]');
+      if(!source || video.readyState || !video.paused || video.src || source.src===video.currentSrc)continue;
+      video.src=source.src;
+    }
+  }
+  selectMobileMedia();
+  window.addEventListener('pageshow', selectMobileMedia);
   // Use the sharper poster only when its player approaches the screen.
   if ('IntersectionObserver' in window && media.length) {
     const near=new IntersectionObserver(entries=>{
