@@ -1,16 +1,6 @@
 /* Save public photo IDs in this browser only when the visitor asks. */
 (() => {
   'use strict';
-  const widget = document.querySelector('.voices-widget');
-  widget?.addEventListener('toggle', () => {
-    const host = widget.querySelector('[data-reviews-frame]');
-    if (!widget.open || host.childElementCount) return;
-    const frame = document.createElement('iframe');
-    frame.title = 'Отзывы о мастерской Драйдт на Яндекс Картах';
-    frame.referrerPolicy = 'no-referrer';
-    frame.src = 'https://yandex.ru/maps-reviews-widget/89110050326?comments';
-    host.append(frame);
-  });
   const oldAnchors = new Map([
     ['our-portfolio','projects'],['our-contacts','contact'],['order-call','contact'],
     ['leave-request','prices'],['leave-request-rate','prices'],['order-visualization','contact']
