@@ -109,3 +109,19 @@
 }
 @media(prefers-reduced-motion:reduce){html,body{scroll-behavior:auto!important}*,*::after,*::before{transition:none!important;animation:none!important}}
 
+
+
+html{scroll-padding-bottom:85px}
+:where(a,button,summary,input,textarea,select):focus-visible{outline:3px solid #16677a!important;outline-offset:3px;box-shadow:0 0 0 3px #fff}
+main:focus{outline:none}
+.media-filters button,.save-work,.media-links a,.fit-back,.compare,.share-text{min-height:44px}
+#shortlist .pairs li button:last-child{width:44px;height:44px}
+.scope label[hidden]{display:none!important}
+@media(max-width:760px){
+.estimate-panel select,.estimate-panel input[type=text],#contact-message{font-size:16px}
+}
+@media(forced-colors:active){
+button,a,summary{forced-color-adjust:auto}
+[aria-pressed=true]{outline:2px solid Highlight}
+}
+

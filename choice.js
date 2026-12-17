@@ -128,3 +128,43 @@
  change();
 })();
 
+
+
+(()=>{
+  const media=document.querySelectorAll('video[data-large-poster]');
+  // Use the sharper poster only when its player approaches the screen.
+  if ('IntersectionObserver' in window && media.length) {
+    const near=new IntersectionObserver(entries=>{
+      for(const row of entries){
+        if(!row.isIntersecting)continue;
+        const video=row.target;
+        if(video.paused && !navigator.connection?.saveData)video.poster=video.dataset.largePoster;
+        near.unobserve(video);
+      }
+    },{rootMargin:'350px'});
+    media.forEach(v=>near.observe(v));
+  }
+  const nav=document.querySelector('#navigation'), menu=document.querySelector('.menu-toggle');
+  if(nav && menu){
+    nav.addEventListener('focusout',e=>{
+      if(!e.relatedTarget || nav.contains(e.relatedTarget)||menu.contains(e.relatedTarget))return;
+      if(menu.getAttribute('aria-expanded')==='true')menu.click();
+    });
+    menu.addEventListener('keydown',e=>{
+      if(e.key==='ArrowDown'){
+        e.preventDefault();
+        if(menu.getAttribute('aria-expanded')!=='true')menu.click();
+        nav.querySelector('a')?.focus();
+      }
+    });
+  }
+  const pos=document.querySelector('.media-gallery-position');
+  if(pos)pos.setAttribute('aria-live','polite');
+  const dialog=document.querySelector('#gallery-dialog');
+  if(dialog){
+    dialog.querySelector('p')?.setAttribute('aria-live','polite');
+    document.querySelectorAll('.project').forEach(x=>x.setAttribute('aria-haspopup','dialog'));
+  }
+  document.querySelectorAll('.loom-slide[hidden] img').forEach(img=>img.fetchPriority='low');
+})();
+
