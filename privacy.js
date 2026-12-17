@@ -4,6 +4,22 @@
   const dialog = document.getElementById('pd-dialog');
   if (!banner || !dialog) return;
   const settings = document.querySelector('.pd-settings');
+  const dock = document.querySelector('.mobile-contact');
+  const root = document.documentElement;
+  function layout(){
+    root.classList.toggle('pd-visible',!banner.hidden);
+    if(banner.hidden)return;
+    const height=dock?.offsetHeight||0;
+    banner.style.setProperty('--pd-dock',height?height+'px':'env(safe-area-inset-bottom, 0px)');
+    const space=Math.ceil(innerHeight-banner.getBoundingClientRect().top);
+    root.style.setProperty('--pd-space',space+'px');
+  }
+  if('ResizeObserver' in window){
+    const watcher=new ResizeObserver(layout);
+    watcher.observe(banner);
+    if(dock)watcher.observe(dock);
+  }
+  window.addEventListener('resize',layout);
   const map = document.querySelector('.pd-map');
   const panel = map?.closest('.map-panel');
   const widget = document.querySelector('.voices-widget');
@@ -38,6 +54,7 @@
     const allowed=state?.value==='yes';
     if (!allowed) stop();
     banner.hidden=!!state;
+    layout();
     dialog.querySelector('[data-pd-current]').textContent=allowed?'Вы разрешили показ карты и отзывов.':
       state?'Вы отказались от подключения Яндекс Карт.':'Вы пока не дали согласие.';
     settings.querySelector('[data-pd-status]').textContent=state?
