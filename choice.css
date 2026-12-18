@@ -252,3 +252,18 @@ main .reading{margin-block:0}
 .variant .header .rose-mark{color:var(--accent,#786250);opacity:.62}
 @media(min-width:761px) and (max-width:1130px){.header .rose-mark{width:39px;left:calc(100% - 13px)}}
 @media(max-width:760px){.header .rose-mark{width:42px;left:calc(100% + 4px);top:46%}.variant .header .rose-mark{left:calc(100% + 15px)}}
+
+
+/* Contacts and directions */
+#contact .contact-copy .phone-link{display:inline-block;font-size:clamp(25px,3vw,34px);line-height:1.32;padding:5px 0;margin-top:12px}
+#contact .contact-copy .contact-hours{margin-block:0 12px!important}
+#contact .messenger-links{margin-top:12px}
+#contact .messenger-link[href^="https://max.ru/"],#contact-dialog .messenger-link[data-contact-max],#location .messenger-link[href^="https://max.ru/"],.call-options a[data-direct-contact]{background:var(--accent,var(--wine,#581922));border-color:transparent;color:#fff}
+#contact .messenger-link:hover,#contact-dialog .messenger-link:hover,#location .messenger-link:hover,.call-options a:hover{filter:brightness(.93)}
+.call-options{display:flex;align-items:center;gap:6px 24px;flex-wrap:wrap;margin-top:16px}
+.call-options a{margin:0}
+.call-options a[data-direct-contact]{text-decoration:none;padding:10px 17px;font-size:15px}
+#location .way-in{max-width:525px;font:400 15px/1.55 Montserrat,Arial,sans-serif;margin:12px 0}
+#location .way-in a{text-decoration:underline;text-underline-offset:3px}
+#location address strong{white-space:nowrap;font-weight:500}
+@media(max-width:760px){.call-options{gap:4px 16px}.call-options a[data-direct-contact]{font-size:14px}.call-first+#location .address-title{margin-top:12px}}
