@@ -42,8 +42,47 @@
     const finish = estimate.querySelector('[data-finish]');
     const origin = estimate.querySelector('[data-height-origin]');
     const warning = estimate.querySelector('[data-measure-warning]');
+    const rows=estimate.querySelector('[data-rows]'),add=estimate.querySelector('[data-add-row]');
+    const firstRoom=estimate.querySelector('[data-first-room]');
+    const jobs=estimate.querySelectorAll('[data-job]');
+    const get=sel=>estimate.querySelector(sel)?.value.trim().replace(/\s+/g,' ');
+    function syncRows(){
+      const count=windows.selectedIndex;
+      const many=count>1||(!count&&[5,6,7].includes(room.selectedIndex));
+      firstRoom.hidden=!many;
+      add.parentElement.hidden=!many;
+      let n=1;
+      for(const row of rows.children){
+        row.hidden=!!count&&count<5&&n>=count;
+        row.querySelector('legend').textContent='Окно '+(++n);
+      }
+      add.hidden=count>0&&count<5&&n>=count;
+      for(const job of jobs)job.setAttribute('aria-pressed',String(+job.dataset.job===([6,7].includes(room.selectedIndex)?room.selectedIndex:0)));
+      return many;
+    }
+    for(const job of jobs)job.addEventListener('click',()=>{
+      room.selectedIndex=+job.dataset.job;
+      if(+job.dataset.job&&windows.selectedIndex===1)windows.selectedIndex=0;
+      room.dispatchEvent(new Event('change',{bubbles:true}));
+    });
+    add.addEventListener('click',()=>{
+      const row=document.createElement('fieldset');
+      row.innerHTML='<legend></legend><label>Комната<input autocomplete="off" maxlength="44" placeholder="Например, кухня"></label><label>Какие размеры известны?<select><option>Карниз и высота стены</option><option>Карниз и высота от него до пола</option><option>Проём для римской шторы</option></select></label><div class="measure-pair"><label>Длина карниза, см<input type="text" inputmode="decimal" maxlength="6" autocomplete="off" aria-describedby="measure-warning"></label><label>Высота стены, см<input type="text" inputmode="decimal" maxlength="6" autocomplete="off" aria-describedby="measure-warning"></label></div><button type="button">Убрать окно из списка</button>';
+      const kind=row.querySelector('select'),[label,w,h]=row.querySelectorAll('input');
+      let old=0;const cache=['','','',''];
+      kind.addEventListener('change',()=>{
+        cache[old===2?3:0]=w.value;cache[old===2?4:old+1]=h.value;
+        old=kind.selectedIndex;
+        w.value=cache[old===2?3:0]||'';h.value=cache[old===2?4:old+1]||'';
+        w.parentElement.firstChild.nodeValue=old===2?'Ширина проёма, см':'Длина карниза, см';
+        h.parentElement.firstChild.nodeValue=['Высота стены, см','От карниза до пола, см','Высота проёма, см'][old];
+      });
+      row.querySelector('button').onclick=()=>{row.remove();update();add.focus()};
+      rows.append(row); update();label.focus();
+    });
     function update() {
       const roman=model?.value==='roman';
+      const many=syncRows();
       const multiple=estimate.querySelector('.several-windows');
       if(multiple) multiple.hidden=!(windows?.selectedIndex>1 || (windows?.selectedIndex===0 && ['Вся квартира','Несколько комнат','Загородный дом'].includes(room.value)));
       estimate.querySelector('.estimate-tip').textContent = roman?'Для римской шторы пригодятся два снимка окна — с закрытой и приоткрытой створкой.':hints[room.selectedIndex];
@@ -57,11 +96,27 @@
         const measure=roman?['ширина проёма ','высота проёма ']:['длина карниза ',origin?.value==='wall'?'высота стены ':'от карниза до пола '];
         if (val && valid) measurements.push(measure[i] + String(Number(val)).replace('.', ',') + ' см');
       });
+      const extra=[];
+      if(many)for(const row of rows.children){
+        if(row.hidden)continue;
+        const [label,w,h]=row.querySelectorAll('input'),bits=[];
+        for(const field of [w,h]){
+          const v=field.value.trim().replace(',','.');
+          const valid=!v||(/^\d{1,4}(\.\d)?$/.test(v)&&Number(v)>0);
+          field.setAttribute('aria-invalid',String(!valid));
+          if(!valid)invalid=true;
+          if(v&&valid)bits.push(field.parentElement.firstChild.nodeValue.split(',')[0].toLowerCase()+' '+v.replace('.',',')+' см');
+        }
+        if(label.value.trim()||bits.length)extra.push([row.querySelector('legend').textContent,label.value.trim(),row.querySelector('select').selectedIndex===2?'римская штора':'',...bits].filter(Boolean).join(', ')+'.');
+      }
       if (warning) warning.textContent = invalid ? 'Проверьте размеры. Введите число в сантиметрах, например 250,5, или очистите поле.' : '';
       action.setAttribute('aria-disabled', String(invalid));
       const context=[
         windows?.value ? 'Количество окон — '+windows.value.toLowerCase()+'.' : '',
         room.selectedIndex ? 'Помещение — '+room.value.toLowerCase()+'.' : '',
+        get('[data-city]')?'Город или район — '+get('[data-city]')+'.':'',
+        get('[data-ready]')?'Желаемый срок — '+get('[data-ready]')+'.':'',
+        many?'Можно рассчитать стоимость отдельно по комнатам?':'',
         fabric?.value ? (fabric.selectedIndex===5?'Есть пример ткани на фото.':'Интересует ткань — '+fabric.value.toLowerCase()+'.') : '',
         finish?.value ? (finish.selectedIndex===3?'Сравните, пожалуйста, пошив «Стандарт» и «Премиум» для одной ткани.':'Пошив — «'+finish.value+'».') : '',
         light.selectedIndex ? 'Хочу '+light.value.toLowerCase()+'.' : '',
@@ -71,7 +126,8 @@
       action.dataset.brief = [
         roman?'Здравствуйте, Татьяна! Сколько примерно стоит римская штора с механизмом?':'Здравствуйте, Татьяна! Подскажите, пожалуйста, примерную стоимость пошива штор.',
         context,
-        measurements.length ? 'Примерные размеры одного окна — ' + measurements.join(', ') + '.' : '',
+        many && (get('[data-first-room] input')||measurements.length) ? ['Окно 1',get('[data-first-room] input'),roman?'римская штора':'',...measurements].filter(Boolean).join(', ')+'.' : measurements.length ? 'Примерные размеры окна — ' + measurements.join(', ') + '.' : '',
+        ...extra,
         model?.value==='advice'?'Помогите выбрать модель штор.':!light.selectedIndex&&!fabric?.value&&!action.dataset.suggestion?'Нужен совет по выбору ткани.':'',
         ...[...estimate.querySelectorAll('.scope input:checked:not(:disabled)')].map(field=>'Укажите отдельно — '+field.value.toLowerCase()+'.'),
         action.dataset.suggestion || '',
@@ -83,7 +139,7 @@
     estimate.addEventListener('input', update);
     action.addEventListener('click', event => {
       update();
-      const problem = sizes.find(input=>input.getAttribute('aria-invalid') === 'true');
+      const problem = [...estimate.querySelectorAll('input[aria-invalid="true"]')].find(input=>!input.closest('[hidden]'));
       if(problem){
         event.preventDefault();
         problem.closest('details').open = true;

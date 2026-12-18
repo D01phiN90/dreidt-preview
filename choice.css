@@ -304,3 +304,21 @@ main .reading{margin-block:0}
 .workshop-details details p{font-size:14px;margin-bottom:16px}
 @media(max-width:760px){.workshop-details{grid-template-columns:1fr;gap:18px;font-size:15px}}
 
+
+
+.job-switch{display:flex;gap:4px;padding:4px;background:var(--paper,#faf7f1);grid-column:1/-1}
+.job-switch button,.estimate-panel [data-more-rooms] button{min-height:44px;background:transparent;color:var(--accent,var(--wine));border:0;cursor:pointer;font:500 14px/1.35 Montserrat,Arial,sans-serif}
+.job-switch button{flex:1;padding:5px}
+.job-switch [aria-pressed=true]{background:var(--accent,var(--wine));color:white}
+.estimate-panel .area-date,.rail-check{border-block:1px solid var(--line);margin-block:12px}
+.area-date summary,.rail-check summary{cursor:pointer;padding:14px 0;font:400 15px/1.5 Montserrat,Arial,sans-serif}
+.estimate-panel .area-date input,.estimate-panel [data-first-room] input,.estimate-panel fieldset input{display:block;width:100%;margin-top:7px;min-height:46px;font:400 16px/1.35 Montserrat,Arial,sans-serif;padding:9px;border:1px solid #bca995;color:var(--ink);background:var(--paper,#faf7f1)}
+.estimate-panel fieldset{margin:18px 0 0;padding:12px 0;min-width:0;border:0;border-top:1px solid var(--line)}
+.estimate-panel fieldset legend{padding-right:10px;font:400 24px/1.2 Atelier,Georgia,serif}
+.estimate-panel [data-more-rooms] button{text-decoration:underline;text-underline-offset:4px}
+.estimate-panel :is([data-first-room],[data-more-rooms],fieldset,[data-add-row])[hidden]{display:none}
+.estimate-panel :is(input,select){scroll-margin-block:115px;max-width:100%;min-width:0}
+.estimate-panel fieldset select{white-space:normal;width:100%;font-size:15px}
+.estimate-panel .area-date label{display:block;margin:0 0 15px}
+.rail-check a{margin-bottom:20px}
+
