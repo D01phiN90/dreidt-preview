@@ -44,6 +44,8 @@
     const warning = estimate.querySelector('[data-measure-warning]');
     function update() {
       const roman=model?.value==='roman';
+      const multiple=estimate.querySelector('.several-windows');
+      if(multiple) multiple.hidden=!(windows?.selectedIndex>1 || (windows?.selectedIndex===0 && ['Вся квартира','Несколько комнат','Загородный дом'].includes(room.value)));
       estimate.querySelector('.estimate-tip').textContent = roman?'Для римской шторы пригодятся два снимка окна — с закрытой и приоткрытой створкой.':hints[room.selectedIndex];
       const measurements = [];
       let invalid = false;

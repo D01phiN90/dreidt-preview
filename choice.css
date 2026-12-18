@@ -281,3 +281,13 @@ main .reading{margin-block:0}
 .estimate-panel .measure-pair label{justify-content:flex-end}
 .estimate-panel select{width:100%;min-width:0}
 
+
+
+/* Сведения до расчёта */
+.estimate .order-note{margin-top:16px;max-width:36rem;border-block:1px solid var(--line);color:var(--ink)}
+.order-note summary{padding:14px 0;cursor:pointer;font:500 15px/1.5 Montserrat,Arial,sans-serif;color:var(--accent,var(--wine))}
+.estimate>div:first-child .order-note p:not(.loom-label),.several-windows,.order-note a{font:400 14px/1.6 Montserrat,Arial,sans-serif;margin:0 0 14px}
+.order-note a,.several-windows a{display:inline-block;text-decoration:underline;text-underline-offset:4px;color:var(--accent,var(--wine))}
+.estimate-panel .several-windows{grid-column:1/-1;margin:0;padding:12px 0;border-block:1px solid var(--line)}
+.several-windows a{display:block;margin-top:8px}
+
