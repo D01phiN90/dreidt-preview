@@ -16,7 +16,7 @@
     note.innerHTML='<p></p><a class="text-link">Запросить расчёт ↗</a>';
     filters.after(note);
     function refresh(){
-      const key=filters.querySelector('[aria-pressed=true]').dataset.filter;
+      const key=filters.querySelector('[aria-pressed=true]')?.dataset.filter;
       const room=rooms.get(key);
       note.hidden=!room;
       if(!room) return;
@@ -113,7 +113,33 @@
       if(!from || e.touches.length || window.visualViewport?.scale>1.01)return;
       const dx=e.changedTouches[0].clientX-from.clientX;
       const dy=e.changedTouches[0].clientY-from.clientY;
-      if(Math.abs(dx)>55 && Math.abs(dx)>2*Math.abs(dy))arrows[dx<0?1:0].click();
+      const threshold=Math.max(34,Math.min(55,photo.clientWidth*.13));
+      if(Math.abs(dx)>threshold && Math.abs(dx)>1.65*Math.abs(dy))arrows[dx<0?1:0].click();
     },{passive:true});
   }
 })();
+
+
+(()=>{
+ const zone=document.querySelector('[data-filter-gallery]'),fold=zone?.querySelector('.task-filter');
+ if(fold){
+  fold.hidden=false;
+  const tasks=[...fold.querySelectorAll('button')],all=zone.querySelector('[data-filter=all]'),items=[...zone.querySelectorAll('.media-item')];
+  const reset=()=>{for(const t of tasks)t.setAttribute('aria-pressed','false');fold.querySelector('summary').textContent='Выбрать по задаче'};
+  zone.querySelectorAll('[data-filter]').forEach(b=>b.addEventListener('click',reset));
+  tasks.forEach(t=>t.addEventListener('click',()=>{
+   const active=t.getAttribute('aria-pressed')==='true';
+   all.click();if(active)return;
+   all.setAttribute('aria-pressed','false');
+   const keys=t.dataset.list.split(' ');
+   for(const item of items)item.hidden=!keys.includes(item.querySelector('button.project').id.slice(6));
+   t.setAttribute('aria-pressed','true');
+   fold.querySelector('summary').textContent=t.textContent;
+   zone.querySelector('.media-count').textContent='Показано фотографий: '+items.filter(i=>!i.hidden).length;
+   fold.open=false;fold.querySelector('summary').focus({preventScroll:true});
+  }));
+ }
+ const bar=document.querySelector('.media-gallery-position');
+ if(bar){bar.setAttribute('aria-live','polite');bar.setAttribute('aria-atomic','true')}
+})();
+

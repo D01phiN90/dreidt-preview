@@ -352,3 +352,17 @@ main .reading{margin-block:0}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}*,*::before,*::after{transition-duration:0s!important;animation-duration:0s!important}}
 
+
+
+.task-filter{margin:0 0 16px;border-block:1px solid var(--line)}
+.task-filter summary,.task-filter button,.detail-story,.story-note a{cursor:pointer;color:var(--accent,var(--wine));font:500 14px/1.5 Montserrat,Arial,sans-serif}
+.task-filter summary{padding:14px 0}
+.task-filter button{border:1px solid var(--line);background:transparent;text-align:left;min-height:46px;padding:8px 12px}
+.task-filter>div{display:flex;flex-wrap:wrap;gap:6px;padding-bottom:14px}
+.task-filter button[aria-pressed=true]{background:var(--accent,var(--wine));color:white}
+.detail-story,.story-note a{display:inline-block;text-decoration:underline;text-underline-offset:4px;padding-block:12px}
+.story-note{display:grid;grid-template-columns:4fr 5fr;gap:6%;border-top:1px solid var(--line);padding-block:clamp(36px,6vw,86px)}
+.story-note h2{font:400 clamp(30px,3vw,48px)/1.12 Atelier,Georgia,serif;letter-spacing:-.02em;color:var(--accent,var(--wine))}
+.story-note p:not(.eyebrow){font:400 16px/1.65 Montserrat,Arial,sans-serif}
+@media(max-width:740px){.story-note{grid-template-columns:1fr;gap:18px}.task-filter button{width:100%}#gallery-dialog .media-gallery-controls button{min-width:44px;min-height:44px}}
+
