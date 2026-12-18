@@ -374,3 +374,13 @@ main .reading{margin-block:0}
 .next-guide p{margin-block:14px}
 #guide .journal-related{display:flex;flex-wrap:wrap;gap:14px;margin:20px 0}
 
+
+
+.header .brand,.footer .brand{font-family:Georgia,serif}
+.voices-list:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.v-09 .contact .eyebrow{color:inherit}
+@media(max-width:760px){
+ .media-filters button,.media-gallery-controls button,.loom-controls button,.close-dialog,.menu-toggle{min-width:44px;min-height:44px}
+ .gallery-dialog img,#gallery-dialog img{touch-action:pan-y pinch-zoom}
+}
+
