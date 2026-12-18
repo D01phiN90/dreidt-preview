@@ -45,6 +45,11 @@
     const rows=estimate.querySelector('[data-rows]'),add=estimate.querySelector('[data-add-row]');
     const firstRoom=estimate.querySelector('[data-first-room]');
     const jobs=estimate.querySelectorAll('[data-job]');
+    const plan=new URL(location.href).searchParams.get('plan');
+    const plans=new Map([['bedroom',1],['living',2],['kitchen',3],['kids',4],['apartment',6],['house',7]]);
+    if(plans.has(plan)&&room.selectedIndex===0)room.selectedIndex=plans.get(plan);
+    if(plan==='blackout'&&!light.selectedIndex)light.selectedIndex=1;
+    if(plan==='panorama')estimate.querySelector('.window-size').open=true;
     const get=sel=>estimate.querySelector(sel)?.value.trim().replace(/\s+/g,' ');
     function syncRows(){
       const count=windows.selectedIndex;
@@ -112,8 +117,9 @@
       if (warning) warning.textContent = invalid ? 'Проверьте размеры. Введите число в сантиметрах, например 250,5, или очистите поле.' : '';
       action.setAttribute('aria-disabled', String(invalid));
       const context=[
-        windows?.value ? 'Количество окон — '+windows.value.toLowerCase()+'.' : '',
+        windows?.value ? (windows.selectedIndex===5?'Нужно оформить пять или больше окон.':'Нужно оформить '+windows.value.toLowerCase()+'.') : '',
         room.selectedIndex ? 'Помещение — '+room.value.toLowerCase()+'.' : '',
+        plan==='panorama'?'У меня панорамные окна.':'',
         get('[data-city]')?'Город или район — '+get('[data-city]')+'.':'',
         get('[data-ready]')?'Желаемый срок — '+get('[data-ready]')+'.':'',
         many?'Можно рассчитать стоимость отдельно по комнатам?':'',

@@ -29,17 +29,29 @@
   const clean = (value, limit = 180) => String(value || '').replace(/\s+/g, ' ').trim().slice(0, limit);
   const eventName = value => /^[a-z][a-z0-9_]{0,63}$/.test(value || '') ? value : null;
 
+  const channelSource=(()=>{
+    const params=new URL(location.href).searchParams;
+    const entry=params.get('utm_source');
+    if(entry==='yandex'&&params.get('utm_medium')==='cpc')return 'direct_ads';
+    const sources=new Map([['yandex_maps','maps'],['telegram','telegram'],['vk','vk'],['max','max'],['chatgpt.com','chatgpt']]);
+    if(sources.has(entry))return sources.get(entry);
+    let host='';
+    try {host=new URL(document.referrer).hostname}catch{}
+    if(host==='chatgpt.com'||host==='perplexity.ai'||host==='www.perplexity.ai')return 'ai_referral';
+    if(/(^|\.)(yandex\.(ru|com)|ya\.ru|google\.(ru|com))$/.test(host))return 'search_referral';
+    return 'unknown';
+  })();
   function track(name, type = contextType, forward = true) {
     if (!eventName(name)) return;
     // Public page path and category only; never a message, phone number, query or referrer.
-    const item = { event: name, context_type: type, page: location.pathname, time: Date.now() };
+    const item = { event: name, context_type: type, page: location.pathname, source:channelSource, time: Date.now() };
     events.push(item);
     if (events.length > 100) events.shift();
     if(!forward)return;
     const configured = window.DREIDT_METRIKA_ID;
     const id = typeof configured === 'number' ? configured : /^\d+$/.test(String(configured || '')) ? Number(configured) : 0;
     if (Number.isSafeInteger(id) && id > 0 && typeof window.ym === 'function') {
-      try { window.ym(id, 'reachGoal', name, { context_type: type }); }
+      try { window.ym(id, 'reachGoal', name, { context_type: type, entry_source:channelSource }); }
       catch (_) { /* A third-party counter must not block contact navigation. */ }
     }
   }
@@ -52,6 +64,12 @@
   // Only public catalog keys and fixed options. Ignore restored state and form values.
   const portfolio=document.querySelector('[data-filter-gallery]');
   const estimate=document.querySelector('.estimate-panel');
+  if(estimate){
+    const plans=['apartment','house','bedroom','living','kitchen','kids','panorama','blackout'];
+    const key=new URL(location.href).searchParams.get('plan');
+    if(plans.includes(key))track('plan_landing',key);
+    estimate.querySelectorAll('[data-job]').forEach(button=>button.addEventListener('click',()=>track('plan_select',({'6':'apartment','7':'house'})[button.dataset.job]||'windows')));
+  }
   const allowedRooms=['all','bedroom','living','kitchen','kids','multi','details','other'];
   const roomEvent=key=>{if(allowedRooms.includes(key))track('room_select',key)};
   const catalogKey=button=>{
