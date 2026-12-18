@@ -80,7 +80,7 @@
     estimate.addEventListener('input',event=>{
       if(!event.isTrusted)return;
       if(!started){track('estimate_edit','estimate');started=true}
-      if(event.target.matches('[data-choice=room]'))roomEvent(['all','bedroom','living','kitchen','kids','multi','other'][event.target.selectedIndex]);
+      if(event.target.matches('[data-choice=room]'))roomEvent(['all','bedroom','living','kitchen','kids','multi','multi','multi','other'][event.target.selectedIndex]);
     });
   }
   document.querySelector('.finder')?.addEventListener('toggle',event=>{
@@ -208,7 +208,7 @@
       catch (_) { copied = false; }
     }
     if (copied) {
-      if (currentRequest) setStatus('Запрос скопирован. Вставьте его в Telegram или MAX. Фото можно прикрепить там же.');
+      if (currentRequest) setStatus('Запрос скопирован. Вставьте его в MAX или Telegram. Фото можно прикрепить там же.');
       if(!openingChat)track(eventName(button.dataset.analyticsEvent) || 'contact_message_copy', request.type);
     } else if (currentRequest) {
       setStatus('Автоматическое копирование недоступно. Текст выделен: скопируйте его через меню устройства или Ctrl+C.');

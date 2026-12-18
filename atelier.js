@@ -32,9 +32,15 @@
       'Покажите, как открывается створка и занят ли подоконник. Это поможет подобрать модель для кухни.',
       'Покажите расположение кровати и рабочего стола относительно окна.',
       'Можно начать с одной комнаты. Для остальных попросите отдельный расчёт.',
+      'Чтобы сравнить комнаты, пришлите по одному фото каждого окна и укажите, где они сделаны.',
+      'Если в доме несколько этажей, подпишите этаж и комнату для каждого фото.',
       'Снимите окно целиком, от потолка до пола.'];
     const action = estimate.querySelector('[data-estimate]');
     const sizes = [...estimate.querySelectorAll('[data-dimension]')];
+    const windows = estimate.querySelector('[data-window-count]');
+    const fabric = estimate.querySelector('[data-material]');
+    const finish = estimate.querySelector('[data-finish]');
+    const origin = estimate.querySelector('[data-height-origin]');
     const warning = estimate.querySelector('[data-measure-warning]');
     function update() {
       const roman=model?.value==='roman';
@@ -46,17 +52,25 @@
         const valid = !val || (/^\d{1,4}(\.\d)?$/.test(val) && Number(val) > 0);
         field.setAttribute('aria-invalid', String(!valid));
         if (!valid) invalid = true;
-        const measure=roman?['ширина проёма ','высота проёма ']:['ширина карниза ','от карниза до пола '];
+        const measure=roman?['ширина проёма ','высота проёма ']:['длина карниза ',origin?.value==='wall'?'высота стены ':'от карниза до пола '];
         if (val && valid) measurements.push(measure[i] + String(Number(val)).replace('.', ',') + ' см');
       });
       if (warning) warning.textContent = invalid ? 'Проверьте размеры. Введите число в сантиметрах, например 250,5, или очистите поле.' : '';
       action.setAttribute('aria-disabled', String(invalid));
+      const context=[
+        windows?.value ? 'Количество окон — '+windows.value.toLowerCase()+'.' : '',
+        room.selectedIndex ? 'Помещение — '+room.value.toLowerCase()+'.' : '',
+        fabric?.value ? (fabric.selectedIndex===5?'Есть пример ткани на фото.':'Интересует ткань — '+fabric.value.toLowerCase()+'.') : '',
+        finish?.value ? (finish.selectedIndex===3?'Сравните, пожалуйста, пошив «Стандарт» и «Премиум» для одной ткани.':'Пошив — «'+finish.value+'».') : '',
+        light.selectedIndex ? 'Хочу '+light.value.toLowerCase()+'.' : '',
+        roman?'':['', 'Хочу оставить свой карниз.', 'Включите, пожалуйста, новый карниз в расчёт.'][rail.selectedIndex],
+      ].filter(Boolean).join('\n');
+      action.dataset.options=context;
       action.dataset.brief = [
         roman?'Здравствуйте, Татьяна! Сколько примерно стоит римская штора с механизмом?':'Здравствуйте, Татьяна! Подскажите, пожалуйста, примерную стоимость пошива штор.',
-        room.selectedIndex ? 'Помещение — '+room.value.toLowerCase()+'.' : '',
+        context,
         measurements.length ? 'Примерные размеры одного окна — ' + measurements.join(', ') + '.' : '',
-        light.selectedIndex ? 'Хочу '+light.value.toLowerCase()+'.' : 'Нужен совет по выбору модели и ткани.',
-        roman?'':['', 'Хочу оставить свой карниз.', 'Включите, пожалуйста, новый карниз в расчёт.'][rail.selectedIndex],
+        model?.value==='advice'?'Помогите выбрать модель штор.':!light.selectedIndex&&!fabric?.value&&!action.dataset.suggestion?'Нужен совет по выбору ткани.':'',
         ...[...estimate.querySelectorAll('.scope input:checked:not(:disabled)')].map(field=>'Укажите отдельно — '+field.value.toLowerCase()+'.'),
         action.dataset.suggestion || '',
         action.dataset.shortlist ? 'Мне понравились эти работы — '+action.dataset.shortlist : ''

@@ -6,6 +6,9 @@
    const scope=one('.scope',panel);
    const rail=one('[data-choice=rail]',panel);
    const model=one('[data-model]',panel);
+   const origin=one('[data-height-origin]',panel);
+   const heights=new Map();
+   let lastOrigin=origin?.value;
    const sketch=one('.rail-sketch',panel),help=one('.measure-help',panel);
    const inputs=[...panel.querySelectorAll('[data-dimension]')];
    const original=[sketch.innerHTML,help.textContent];
@@ -22,6 +25,7 @@
    function sync(){
      const roman=model?.value==='roman',next=roman?'roman':'drape';
      rail.parentElement.hidden=roman;
+     if(origin)origin.parentElement.hidden=roman;
      mount.disabled=!roman && rail.selectedIndex===1;
      if(mount.disabled)mount.checked=false;
      mount.parentElement.hidden=mount.disabled;
@@ -39,7 +43,19 @@
        mount.value=roman?'Установка механизма':'Монтаж карниза';
        mount.nextSibling.nodeValue=mount.value;
      }
+     if(origin&&!roman){
+       if(lastOrigin!==origin.value){
+         heights.set(lastOrigin,inputs[1].value);
+         lastOrigin=origin.value;
+         inputs[1].value=heights.get(lastOrigin)||'';
+       }
+       const wall=origin.value==='wall';
+       inputs[1].parentElement.firstChild.nodeValue=wall?'Высота стены, см':'От карниза до пола, см';
+       const arrow=one('path:last-child',sketch);
+       if(arrow)arrow.setAttribute('d','M20 22v-9m110 9v-9M20 17h110m-105-3-5 3 5 3m100-6 5 3-5 3'+(wall?'M8 5h143M140 116h11M145 5v111m-3-106 3-5 3 5m-6 101 3 5 3-5':'M140 30h11m-5 0v86m-3-81 3-5 3 5m-6 76 3 5 3-5'));
+     }
    }
+   origin?.addEventListener('change',sync);
    rail.addEventListener('change',sync);
    model?.addEventListener('change',sync);
    window.addEventListener('pageshow',()=>{sync();panel.dispatchEvent(new Event('change'))});
@@ -50,6 +66,7 @@
      budget.addEventListener('click',()=>{
        const request=one('[data-estimate]',panel);
        budget.dataset.brief=originalBrief+(model?.value==='roman'?' Интересует римская штора с механизмом.':'')+
+         (request.dataset.options?'\n'+request.dataset.options:'')+
          (request.dataset.suggestion?'\n'+request.dataset.suggestion:'')+(request.dataset.shortlist?'\n'+request.dataset.shortlist:'');
      });
    }
