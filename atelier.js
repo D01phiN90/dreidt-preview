@@ -178,11 +178,12 @@
   const discuss=document.createElement('a');
   discuss.className='button photo-ask';
   discuss.href='#contact';
-  discuss.textContent='Обсудить эту работу ↗';
+  discuss.textContent='Узнать стоимость ↗';
   galleryModal.append(discuss);
   function context(button,link) {
     if(!button || !link) return;
     link.dataset.photoId=button.id;
+    link.dataset.analyticsEvent='work_request';
     link.dataset.project=button.dataset.title.split(' · ')[0];
   }
   photos.forEach(button => {

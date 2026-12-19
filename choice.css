@@ -403,3 +403,29 @@ a.start-plan{display:flex;width:fit-content;max-width:100%;margin:12px 0 0;paddi
  .v-actions .photo-start{padding-inline:10px}
  .loom .loom-action p{line-height:1.48}
 }
+
+/* Contact sheet: choose a chat, then paste. */
+#contact-dialog .quoted-work{display:flex;align-items:center;gap:14px;margin:12px 0;padding:10px 0;border-block:1px solid var(--line);font-size:14px;line-height:1.35}
+#contact-dialog .quoted-work[hidden],#contact-dialog .quoted-work a[hidden]{display:none}
+#contact-dialog .quoted-work img{flex:none;width:58px;height:62px;object-fit:cover}
+.quoted-work strong{display:block;font-weight:500}
+.quoted-work a{display:inline-flex;align-items:center;min-height:40px;text-decoration:underline;text-underline-offset:4px}
+#contact-dialog .eyebrow{margin:0 28px 12px 0}
+#contact-dialog h2{line-height:1.06;margin:0 0 12px}
+#contact-dialog label{margin:8px 0 6px;font-size:13px;line-height:1.4}
+#contact-dialog textarea{min-height:98px;padding:10px 12px;line-height:1.42}
+#contact-dialog p[data-contact-status]{font-size:13px!important;line-height:1.45;min-height:0;margin:12px 0;color:var(--ink)}
+#contact-dialog .copy-options{display:flex;align-items:center;gap:6px 18px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-block:3px}
+#contact-dialog .copy-options button{background:transparent;color:inherit;width:auto;border:0;text-decoration:underline;text-underline-offset:4px;font:400 13px/1.35 Montserrat,Arial,sans-serif;cursor:pointer;margin:0;padding:0;min-height:44px;min-width:0}
+#contact-dialog .copy-options button::after{display:none}
+#contact-dialog .contact-dialog-phone{margin-top:13px;line-height:1.5}
+#contact-dialog p.dialog-note{margin:6px 0 0;font-size:12px;line-height:1.5}
+#contact-dialog a:focus-visible,#contact-dialog button:focus-visible{outline:2px solid var(--wine,#671d27);outline-offset:3px}
+@media(max-width:480px){
+ #contact-dialog{width:calc(100% - 20px);padding:24px 16px 16px}
+ #contact-dialog .eyebrow{font-size:10px}
+ #contact-dialog h2{font-size:clamp(24px,7vw,30px)}
+ #contact-dialog .copy-options{gap:0 12px;justify-content:space-between}
+ #contact-dialog .copy-options button{font-size:12px}
+ #contact-dialog .messenger-link{font-size:13px}
+}

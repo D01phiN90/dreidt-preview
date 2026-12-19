@@ -177,11 +177,11 @@
  const copy=one('[data-contact-copy]'),message=one('[data-contact-message]');
  if(copy && navigator.share){
    const share=document.createElement('button');
-   share.className='share-text';share.type='button';share.textContent='Поделиться через приложение ↗';
+   share.className='share-text';share.type='button';share.textContent='Поделиться ↗';
    share.onclick=async()=>{
      if(!message.value.trim())return;
      try{await navigator.share({text:message.value})}
-     catch(err){if(err.name!=='AbortError')one('[data-contact-status]').textContent='Используйте копирование текста и выберите чат ниже.'}
+     catch(err){if(err.name!=='AbortError')one('[data-contact-status]').textContent='Скопируйте текст и выберите чат.'}
    };
    share.dataset.analyticsEvent='share_open';
    copy.after(share);

@@ -126,7 +126,42 @@
     if (status) status.textContent = message;
   }
 
+  // The estimate link uses the public work key only, never typed text or a referral.
+  const quotedWork = document.createElement('div');
+  quotedWork.className='quoted-work';
+  quotedWork.hidden=true;
+  dialog?.querySelector('label[for="contact-message"]')?.before(quotedWork);
+  function workContext(anchor) {
+    quotedWork.hidden=true;
+    quotedWork.replaceChildren();
+    const id=anchor.dataset.photoId;
+    if(!portfolio || !/^photo-[a-z0-9-]+$/.test(id||''))return;
+    const card=document.getElementById(id)?.closest('.media-item');
+    const original=card?.querySelector('.project img');
+    if(!original)return;
+    const thumb=new Image(58,62);
+    thumb.alt='';
+    thumb.src=original.currentSrc||original.src;
+    const info=document.createElement('div');
+    const title=document.createElement('strong');
+    title.textContent=clean(anchor.dataset.project);
+    info.append(title);
+    // Bedding and accessories need a different set of measurements.
+    if(['bedroom','living','kitchen','kids'].includes(card.dataset.category) &&
+       !['maps-blue-bedspread','maps-two-sided','maps-kids-throw','pleated-blinds'].includes(id.slice(6))){
+      const next=new URL(portfolio.dataset.estimateUrl,location.href);
+      next.searchParams.set('room',card.dataset.category);
+      next.hash='prices~'+id.slice(6);
+      const link=document.createElement('a');
+      link.href=next.href;
+      link.textContent='Добавить размеры окна →';
+      link.dataset.analyticsEvent='work_measure';
+      info.append(link);
+    }
+    quotedWork.append(thumb,info);quotedWork.hidden=false;
+  }
   function prepare(anchor) {
+    workContext(anchor);
     contextVersion++;
     const project = clean(anchor.dataset.project);
     const service = clean(anchor.dataset.service);
@@ -139,7 +174,7 @@
     const label = project || service || pageLabel || (contextType !== 'general' ? clean(nearbyTitle) : '') || 'Подбор штор и текстиля';
     const partnership = anchor.hasAttribute('data-partnership');
     const title = dialog.querySelector('#contact-dialog-title');
-    if (title) title.textContent = partnership ? 'Обсудим сотрудничество' : anchor.hasAttribute('data-visit') ? 'Выезд с образцами' : anchor.hasAttribute('data-selection-contact') ? 'Обсудить подборку' : anchor.dataset.brief ? 'Запрос на расчёт' : anchor.dataset.photoId ? 'Обсудить работу' : 'Обсудим ваш интерьер';
+    if (title) title.textContent = anchor.classList.contains('photo-start') ? 'Расчёт по фото окна' : anchor.dataset.photoId ? 'Расчёт по образцу' : partnership ? 'Обсудим сотрудничество' : anchor.hasAttribute('data-visit') ? 'Выезд с образцами' : anchor.hasAttribute('data-selection-contact') ? 'Обсудить подборку' : anchor.dataset.brief ? 'Запрос на расчёт' : 'Обсудим ваш интерьер';
     const message = dialog.querySelector('[data-contact-message]');
     if (message) {
       const byService = {
@@ -156,8 +191,10 @@
         request = 'Хочу обсудить пошив текстиля по дизайн-проекту. Какие материалы прислать для оценки стоимости и сроков?';
       } else if (!anchor.dataset.photoId && pageName.startsWith('statya-')) {
         request = `Хочу обсудить похожий заказ по вашей статье «${label}». Какие фото и размеры прислать?\n${canonicalUrl(anchor)}`;
+      } else if (anchor.dataset.photoId?.startsWith('photo-')) {
+        request = `Понравилась работа «${label}». Сколько стоит похожая?\n${canonicalUrl(anchor)}`;
       } else if (anchor.dataset.photoId || project || pageType === 'project') {
-        request = `Мне понравилась работа «${label}». Сколько будет стоить похожий заказ?\n${canonicalUrl(anchor)}`;
+        request = `Мне понравилась работа «${label}». Сколько примерно стоит похожий заказ и что входит в цену?\n${canonicalUrl(anchor)}`;
       }
       message.value = anchor.dataset.brief || `Здравствуйте, Татьяна!\n${request}`;
       message.readOnly = false;
@@ -174,7 +211,10 @@
         link.setAttribute('data-direct-contact', '');
       });
     }
-    setStatus('Вставьте текст в чат с Татьяной. При желании прикрепите фото окна перед отправкой.');
+    setStatus(anchor.classList.contains('photo-start') ? 'Выберите чат, вставьте текст и приложите фото окна целиком, от потолка до пола.' :
+       anchor.dataset.photoId ? 'Ссылка уже в тексте. Вставьте его в чат и добавьте своё фото по желанию.' :
+       partnership ? 'Выберите чат и вставьте сообщение. Проект можно приложить в переписке.' :
+       'Выберите чат и вставьте сообщение. При желании приложите фото окна.');
   }
 
   function openContact(anchor) {
@@ -194,7 +234,7 @@
       preview.scrollTop = 0;
     }
     dialog.scrollTop = 0;
-    const first = dialog.querySelector('[autofocus]') || dialog.querySelector('[data-contact-copy]') || dialog.querySelector('[data-contact-telegram]') || dialog.querySelector('.contact-dialog-close');
+    const first = dialog.querySelector('[autofocus]') || dialog.querySelector('[data-contact-max]') || dialog.querySelector('[data-contact-copy]') || dialog.querySelector('.contact-dialog-close');
     first?.focus({ preventScroll: true });
     return true;
   }
@@ -247,7 +287,8 @@
     field?.addEventListener('input', () => {
       const empty = !field.value.trim();
       dialog.querySelector('[data-contact-copy]').disabled = empty || copying;
-      setStatus(empty ? 'Введите сообщение или откройте чат, чтобы написать Татьяне напрямую.' : 'Скопируйте изменённый текст и вставьте его в чат.');
+      if(quotedWork.querySelector('a'))quotedWork.querySelector('a').hidden=true;
+      setStatus(empty ? 'Откройте чат, чтобы написать Татьяне напрямую.' : 'Выберите чат и вставьте изменённый текст.');
     });
     dialog.style.maxHeight = 'calc(100dvh - 32px)';
     dialog.style.overflowY = 'auto';
