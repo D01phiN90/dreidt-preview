@@ -43,6 +43,8 @@
     settings.querySelector('[data-pd-status]').textContent=state?
       (allowed?'Карта и отзывы разрешены.':'Карта и отзывы отключены.')+
       (ephemeral?' Выбор действует только на этой странице.':''):'';
+    const inline=document.querySelector('[data-choice-info]');
+    if(inline)inline.textContent=settings.querySelector('[data-pd-status]').textContent || 'Выбор пока не сделан.';
     clearTimeout(timer);
     if(state)timer=setTimeout(refresh,Math.min(86400000,state.time+duration-Date.now()+1));
   }
@@ -87,7 +89,7 @@
     refresh();
     if(value==='yes' && target)load(target);
   }
-  document.querySelectorAll('[data-pd-open]').forEach(b=>b.onclick=()=>ask(null));
+  document.querySelectorAll('[data-pd-open]').forEach(b=>{b.hidden=false;b.onclick=()=>ask(null)});
   document.querySelectorAll('[data-pd]').forEach(b=>b.onclick=()=>decide(b.dataset.pd));
   dialog.querySelector('[data-pd-close]').onclick=()=>{cancel();dialog.close()};
   dialog.addEventListener('cancel',cancel);
@@ -108,3 +110,69 @@
   settings.hidden=false;
   refresh();
 })();
+
+
+/* Optional first-party consent gate. No production adapter, tracker or network calls here.
+   The deployment must supply an approved, synchronous start/stop/goal adapter.
+   Only the QA harness installs an adapter. No replay of earlier events. */
+(()=>{
+ 'use strict';
+ const service=window.DreidtMeasurementAdapter;
+ const edit=document.querySelector('[data-stats-open]');
+ if(!edit || !service || !['start','stop','goal'].every(k=>typeof service[k]==='function'))return;
+ const policy=document.querySelector('.data-notice');
+ const key='dreidt:analytics:v1',version='2026-12-19',ttl=90*86400000;
+ let active=false,timeout,localOnly=false,session=null,reading=false;
+ const notice=document.createElement('section');
+ notice.className='stats-note';
+ notice.hidden=true;
+ notice.setAttribute('aria-labelledby','stats-title');
+ notice.innerHTML='<strong id="stats-title">Разрешить аналитику?</strong><p>Я разрешаю ИП Драйдт Татьяне Петровне использовать Яндекс Метрику для анализа посещений и действий на сайте. Яндекс получит сведения о браузере, устройстве и посещениях и может использовать cookie. Выбор можно изменить внизу страницы в течение 90 дней. <a target="_blank" rel="noopener">Подробнее</a></p><div class="pd-actions"><button type="button" data-stats="no">Отказаться</button><button type="button" data-stats="yes">Разрешить</button></div>';
+ notice.querySelector('a').href=policy.href+'#device';
+ document.body.append(notice);
+ const status=document.createElement('span');
+ status.setAttribute('role','status');
+ edit.after(status);edit.hidden=false;
+ function read(){
+   let state=session;
+   if(!localOnly){try{state=JSON.parse(localStorage.getItem(key))}catch{return null}}
+   const now=Date.now();
+   return state && state.version===version && ['yes','no'].includes(state.value) &&
+    Number.isSafeInteger(state.time) && now>=state.time && now-state.time<ttl?state:null;
+ }
+ function sync(){
+   const state=read(),allow=state?.value==='yes';
+   if(!allow && active){active=false;try{service.stop()}catch{}}
+   if(allow && !active){
+     try{active=service.start()===true}catch{active=false}
+   }
+   status.textContent=state?(active?'Аналитика разрешена.':'Аналитика отключена.')+(localOnly?' Выбор только на этой странице.':''):'';
+   notice.hidden=!!state&&!reading;
+   clearTimeout(timeout);
+   if(state)timeout=setTimeout(sync,Math.min(86400000,ttl+state.time-Date.now()+1));
+ }
+ edit.onclick=()=>{reading=true;notice.hidden=false;notice.querySelector('button').focus()};
+ notice.onclick=e=>{
+   const value=e.target.dataset.stats;
+   if(!['yes','no'].includes(value))return;
+   const manual=reading;reading=false;
+   session={value,version,time:Date.now()};
+   try{localStorage.setItem(key,JSON.stringify(session));localOnly=false}
+   catch{localOnly=true;try{localStorage.removeItem(key)}catch{}}
+   sync();
+   if(manual)edit.focus();
+ };
+ window.addEventListener('storage',e=>{if(e.key===null||e.key===key){localOnly=false;session=null;reading=false;sync()}});
+ window.addEventListener('pageshow',sync);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
+ window.DreidtStatistics=Object.freeze({
+  goal(name,category,channel){
+    if(!active)return;
+    if(read()?.value!=='yes'){sync();return}
+    if(![name,category,channel].every(s=>typeof s==='string'&&/^[a-z][a-z0-9_-]{0,63}$/.test(s)))return;
+    try{service.goal(name,{context_type:category,entry_source:channel})}catch{}
+  }
+ });
+ sync();
+})();
+

@@ -48,12 +48,8 @@
     events.push(item);
     if (events.length > 100) events.shift();
     if(!forward)return;
-    const configured = window.DREIDT_METRIKA_ID;
-    const id = typeof configured === 'number' ? configured : /^\d+$/.test(String(configured || '')) ? Number(configured) : 0;
-    if (Number.isSafeInteger(id) && id > 0 && typeof window.ym === 'function') {
-      try { window.ym(id, 'reachGoal', name, { context_type: type, entry_source:channelSource }); }
-      catch (_) { /* A third-party counter must not block contact navigation. */ }
-    }
+    // A counter ID or a global ym function alone must never enable analytics.
+    window.DreidtStatistics?.goal(name,type,channelSource);
   }
 
   window.DreidtConversion = Object.freeze({
@@ -107,8 +103,7 @@
   document.querySelector('.finder')?.addEventListener('click',event=>{
     if(event.target.closest('.option-grid button') && document.querySelector('.fit-result'))track('finder_result','finder');
   });
-  // media.js already forwards this goal when the owner configures a counter.
-  document.querySelectorAll('video').forEach(v=>v.addEventListener('play',()=>track('portfolio_video_play','video',false)));
+  document.querySelectorAll('video').forEach(v=>v.addEventListener('play',()=>track('portfolio_video_play','video')));
 
   function canonicalUrl(anchor) {
     const canonical = document.querySelector('link[rel="canonical"]')?.href || location.href;
