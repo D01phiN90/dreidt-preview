@@ -113,3 +113,14 @@
   .variant:not(.v-07) .v-projects>.v-card{grid-row:span 3}
  }
 }
+
+.stitch-invite.wrap{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;text-align:center;gap:6px 22px;min-height:54px;padding:12px 10px;background:#f3e7df;color:#581922;font:500 15px/1.5 Montserrat,sans-serif}
+.stitch-invite span{text-decoration:underline;text-underline-offset:4px}
+.stitch-offer.wrap{display:grid;grid-template-columns:1.55fr 1fr;gap:36px;align-items:center;scroll-margin-top:65px;margin-block:42px;padding:clamp(23px,4vw,60px);background:#f2e7df;color:#581922;outline:1px dashed #b39284;outline-offset:-10px}
+.stitch-offer h2{font:400 clamp(30px,3.8vw,52px)/1.12 Atelier,Georgia,serif;letter-spacing:-.03em;margin:12px 0 18px}
+.stitch-offer p:not(.eyebrow){font:400 16px/1.6 Montserrat,sans-serif;max-width:62ch}
+.stitch-offer p.stitch-terms{font-size:14px;color:#56423b;margin:14px 0 0}
+.stitch-offer>div+div{display:grid;justify-items:center;gap:16px}
+.stitch-offer .button{white-space:normal;line-height:1.4;padding:16px;text-align:center;max-width:100%}
+#contact-dialog .thread-code{font:400 13px/1.5 Montserrat,sans-serif;color:#581922;margin:8px 0 14px;padding-left:12px;border-left:2px solid #b39284}
+@media(max-width:850px){.stitch-offer.wrap{grid-template-columns:minmax(0,1fr);gap:20px}.stitch-invite.wrap{font-size:14px}}

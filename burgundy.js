@@ -150,3 +150,12 @@ document.addEventListener('DOMContentLoaded',()=>{
  }
  filter.hidden=false;buttons.forEach(btn=>btn.onclick=()=>select(btn));select(buttons[0]);
 })();
+(()=>{
+ const box=document.querySelector('#contact-dialog');
+ const message=box?.querySelector('[data-contact-message]');
+ if(!message||!box.querySelector('.thread-code'))return;
+ new MutationObserver(()=>{
+   if(!box.open||!message.value.trim()||message.value.includes('АТЕЛЬЕ10'))return;
+   message.value=message.value.trimEnd()+'\nЕсли это мой первый заказ, прошу учесть промокод АТЕЛЬЕ10 на скидку 10% на пошив штор.';
+ }).observe(box,{attributeFilter:['open']});
+})();
