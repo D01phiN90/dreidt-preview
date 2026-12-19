@@ -192,7 +192,15 @@
       } else if (!anchor.dataset.photoId && pageName.startsWith('statya-')) {
         request = `Хочу обсудить похожий заказ по вашей статье «${label}». Какие фото и размеры прислать?\n${canonicalUrl(anchor)}`;
       } else if (anchor.dataset.photoId?.startsWith('photo-')) {
-        request = `Понравилась работа «${label}». Сколько стоит похожая?\n${canonicalUrl(anchor)}`;
+        const card=document.getElementById(anchor.dataset.photoId)?.closest('.media-item');
+        const question=({
+          'photo-maps-kitchen-wave':'У меня рядом со столом мало места. Подойдёт ли такая складка?',
+          'photo-maps-living-niche':'Хватит ли места в моей нише для такой складки?',
+          'photo-maps-tall-window':'Какой карниз выдержит такие портьеры?',
+          'photo-maps-hand-pleats':'Как избежать света по краям штор?',
+          'photo-maps-roman':'Сможет ли створка открываться с такой шторой?'
+        })[anchor.dataset.photoId] || ({kitchen:'Как учесть открывание окна?',kids:'Как подобрать ткань для детской?',living:'Можно ли оставить мой карниз?'})[card?.dataset.category] || '';
+        request = `Понравилась работа «${label}». Сколько стоит похожая?${question?' '+question:''}\n${canonicalUrl(anchor)}`;
       } else if (anchor.dataset.photoId || project || pageType === 'project') {
         request = `Мне понравилась работа «${label}». Сколько примерно стоит похожий заказ и что входит в цену?\n${canonicalUrl(anchor)}`;
       }

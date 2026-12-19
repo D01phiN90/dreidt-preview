@@ -85,6 +85,22 @@
    ];
    const titles=['Где нужны шторы?','Что для вас важнее?','Какая задача у окна?'];
    const answers=[];
+   const textures=[['Ровные волны','maps-kitchen-wave'],['Ручная складка','maps-hand-pleats'],['Тюль с рисунком','maps-dining-tulle']];
+   let style=-1;
+   function keep(){
+     const tools=el('div','');tools.className='fit-keep';
+     const save=el('button','Скопировать ссылку на подбор');
+     save.type='button';save.dataset.analyticsEvent='finder_save';
+     const live=el('small','Чтобы продолжить позже, сохраните ссылку. В ней только выбранные ответы.');
+     live.setAttribute('role','status');
+     save.onclick=async()=>{
+       const url=new URL(location.href);url.search='';url.hash='choose-'+answers.join('')+(style>=0?'-'+style:'');
+       tools.querySelector('input')?.remove();
+       try{await navigator.clipboard.writeText(url.href);live.textContent='Ссылка скопирована. Откройте её, чтобы продолжить.'}
+       catch{const field=el('input','');field.readOnly=true;field.value=url.href;field.setAttribute('aria-label','Ссылка на подбор');tools.append(field);field.select();live.textContent='Скопируйте выделенную ссылку.'}
+     };
+     tools.append(save,live);host.append(tools);
+   }
    const el=(tag,text)=>{const a=document.createElement(tag);a.textContent=text;return a};
    function picture(key){
      const img=new Image();img.src=items[key][0];img.alt='';return img;
@@ -97,6 +113,10 @@
      title.tabIndex=-1;
      top.append(title,el('small',step===3?'Ваш выбор':(step+1)+' / 3'));
      host.append(top);
+     if(step){
+       const recap=answers.map((answer,i)=>options[i][answer][0]).join(' · ');
+       const summary=el('p',recap);summary.className='fit-review';host.append(summary);
+     }
      if(step<3){
        const grid=el('div','');grid.className='option-grid';
        options[step].forEach(([name,key],i)=>{
@@ -139,17 +159,31 @@
          hint.append(clear);panel.prepend(hint);
          panel.dispatchEvent(new Event('change'));
        }
-       choose();
+       const ask=el('a','Обсудить без размеров ↗');ask.className='fit-ask';ask.href='#contact';ask.dataset.analyticsEvent='finder_ask';
+       const swatches=el('div','');swatches.className='fit-swatch';
+       const updateStyle=()=>{
+         const extra=style<0?'':' Мне нравится вариант «'+textures[style][0]+'». '+new URL(portfolio+'#photo-'+textures[style][1],one('link[rel=canonical]').href).href;
+         choose();
+         estimate.dataset.suggestion+=extra;
+         panel.dispatchEvent(new Event('change'));
+         ask.dataset.brief='Здравствуйте, Татьяна! '+options[0][r][0]+'. Моя задача — '+options[1][g][0].toLowerCase()+'. '+estimate.dataset.suggestion+' Можно уточнить стоимость по фотографии окна?';
+         Array.from(swatches.children).forEach((btn,i)=>btn.setAttribute('aria-pressed',String(i===style)));
+       };
+       textures.forEach(([label,id],i)=>{
+         const btn=el('button','');btn.type='button';btn.append(picture(id),el('span',label));
+         btn.onclick=()=>{style=i===style?-1:i;updateStyle()};swatches.append(btn);
+       });
+       updateStyle();
        apply.onclick=()=>{
-         if(!estimate.dataset.suggestion)choose();
+         updateStyle();
          panel.scrollIntoView({block:'start'});fields[0].focus({preventScroll:true});
        };
-       copy.append(el('strong',name),el('p',tip+' '+extra),link,apply);
-       result.append(picture(key),copy);host.append(result);
+       copy.append(el('strong',name),el('p',tip+' '+extra),link,apply,ask);
+       result.append(picture(key),copy);host.append(result,el('p','Какая деталь вам нравится? Можно пропустить.'),swatches);
      }
      if(step){
        const back=el('button','← Назад');back.type='button';back.className='fit-back';
-       back.onclick=()=>{answers.pop();delete estimate.dataset.suggestion;one('.fit-picked',panel)?.remove();panel.dispatchEvent(new Event('change'));render()};host.append(back);
+       back.onclick=()=>{answers.pop();style=-1;delete estimate.dataset.suggestion;one('.fit-picked',panel)?.remove();panel.dispatchEvent(new Event('change'));render()};host.append(back);keep();
      }
      if(focus)title.focus();
    }
@@ -157,7 +191,15 @@
      delete estimate.dataset.suggestion;one('.fit-picked',panel)?.remove();
    }));
    finder.addEventListener('toggle',()=>{if(finder.open && !host.childElementCount)render(false)});
-   function hash(){if(location.hash==='#choose')finder.open=true}
+   function hash(){
+     if(location.hash==='#choose')finder.open=true;
+     const m=/^#choose-([0-3]{1,3})(?:-([0-2]))?$/.exec(location.hash);
+     if(!m)return;
+     answers.splice(0,answers.length,...Array.from(m[1],Number));
+     style=answers.length===3&&m[2]?Number(m[2]):-1;
+     fields.slice(0,2).forEach((f,i)=>{f.selectedIndex=i<answers.length?answers[i]+1:0;f.dispatchEvent(new Event('change',{bubbles:true}))});
+     finder.open=true;render(false);requestAnimationFrame(()=>finder.scrollIntoView({block:'start',behavior:'instant'}));
+   }
    hash();window.addEventListener('hashchange',hash);
  }
  const list=one('#shortlist ul');

@@ -109,3 +109,32 @@ document.addEventListener('DOMContentLoaded',()=>{
  box.addEventListener('close',()=>zoom(false));
  zoom(false);
 });
+(()=>{
+ const contact=document.querySelector('#contact-dialog');
+ if(!contact)return;
+ const photo=document.createElement('details');
+ photo.className='shoot-help';
+ photo.innerHTML='<summary>Как сфотографировать окно</summary><div><svg aria-hidden="true" viewBox="0 0 220 124" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="4" y="6" width="125" height="111" rx="3"/><path d="M4 19h125M4 105h125M31 33h72v48H31zM66 33v48M25 81h84M42 86h50v12H42zM49 89v6m8-6v6m8-6v6m8-6v6m8-6v6M21 25h92"/><circle cx="102" cy="27" r="13"/><path d="M114 22l58 6m-65 11 57 47" stroke-dasharray="3 4"/><circle cx="180" cy="58" r="32"/><path d="M155 39h49M159 51h36v6h-36zM171 40v10m9-10v10M190 57v23m-6-23v24M173 69h-5v12"/></svg><ol><li>Отойдите так, чтобы в кадр вошли потолок, пол и обе стороны окна.</li><li>Снимите карниз или нишу сбоку. Покажите ручку, радиатор и мебель рядом.</li></ol></div><p>Проверьте, что в кадре нет людей и документов. Приложите снимки в чате самостоятельно.</p>';
+ contact.querySelector('.dialog-note')?.before(photo);
+ contact.addEventListener('close',()=>photo.open=false);
+ const hours=document.querySelector('.contact-hours');
+ const note=contact.querySelector('.dialog-note');
+ const mobile=document.querySelector('.mobile-contact a[href^="tel"]');
+ if(!hours&&!mobile)return;
+ const initial=hours?.textContent,normal=note?.textContent;
+ const dateFormat=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Moscow',weekday:'short',hour:'2-digit',hourCycle:'h23'});
+ const write=document.createElement('a');
+ write.href='#contact';write.className='after-hours';write.textContent='Написать ↗';write.hidden=true;
+ write.dataset.analyticsEvent='after_hours_chat';
+ const original=mobile?.nextElementSibling;
+ if(mobile&&original?.getAttribute('href')!=='#contact')mobile.after(write);
+ function refresh(){
+   const data=Object.fromEntries(dateFormat.formatToParts(new Date()).map(x=>[x.type,x.value]));
+   const off=data.weekday==='Sun'||Number(data.hour)<10||Number(data.hour)>=19;
+   if(hours)hours.textContent=off?'Сейчас вне часов работы. Оставьте сообщение в чате. '+initial:initial+' · по Москве';
+   if(note)note.textContent=off?'Мастерская сейчас закрыта. Напишите в чат, чтобы Татьяна ответила в рабочее время. Пн–Сб 10:00–19:00 по Москве.':normal;
+   if(write.isConnected){write.hidden=!off;mobile.hidden=off}
+ }
+ refresh();setInterval(refresh,60000);
+ window.addEventListener('pageshow',refresh);
+})();
