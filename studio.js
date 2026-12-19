@@ -1,0 +1,50 @@
+/* Show two real frames side by side. The camera moved between takes. */
+(()=>{
+ const box=document.querySelector('.frame-demo'),video=box?.querySelector('video');
+ if(!video)return;
+ const compare=document.createElement('button');
+ compare.type='button';compare.className='pair-open';
+ compare.textContent='Сравнить два кадра рядом';
+ compare.dataset.analyticsEvent='before_after_open';
+ const output=document.createElement('div');output.className='pair-result';
+ output.id='pair-result';output.hidden=true;output.setAttribute('role','status');
+ compare.setAttribute('aria-controls',output.id);compare.setAttribute('aria-expanded','false');
+ box.append(compare,output);
+ let ready=false;
+ compare.onclick=async()=>{
+   output.hidden=!output.hidden;
+   compare.setAttribute('aria-expanded',String(!output.hidden));
+   compare.textContent=output.hidden?'Сравнить два кадра рядом':'Скрыть сравнение';
+   if(output.hidden||ready)return;
+   video.pause();
+   compare.disabled=true;output.textContent='Загружаем два кадра…';
+   const clip=document.createElement('video');clip.muted=true;clip.playsInline=true;
+   const ctrl=new AbortController();let src;
+   const wait=event=>new Promise((resolve,reject)=>{
+     clip.addEventListener(event,resolve,{once:true,signal:ctrl.signal});
+     clip.addEventListener('error',reject,{once:true,signal:ctrl.signal});
+     ctrl.signal.addEventListener('abort',reject,{once:true});
+   });
+   const timer=setTimeout(()=>ctrl.abort(),22000);
+   try{
+     const sources=[...video.querySelectorAll('source')];
+     const url=video.currentSrc||sources.find(e=>!e.media||matchMedia(e.media).matches)?.src;
+     if(!url)throw Error();
+     const res=await fetch(url,{mode:'same-origin',signal:ctrl.signal});
+     if(!res.ok)throw Error();
+     src=URL.createObjectURL(await res.blob());
+     const load=wait('loadeddata');clip.preload='auto';clip.src=src;await load;
+     const row=document.createElement('div');row.className='pair-grid';
+     for(const [t,name] of [[2,'До навески'],[15,'С портьерами']]){
+       const seek=wait('seeked');clip.currentTime=t;await seek;
+       const item=document.createElement('figure'),canvas=document.createElement('canvas'),cap=document.createElement('figcaption');
+       canvas.width=Math.min(640,clip.videoWidth);canvas.height=Math.round(canvas.width*clip.videoHeight/clip.videoWidth);
+       canvas.setAttribute('role','img');canvas.setAttribute('aria-label','Окно спальни. '+name);
+       canvas.getContext('2d').drawImage(clip,0,0,canvas.width,canvas.height);
+       cap.textContent=name;item.append(canvas,cap);row.append(item);
+     }
+     output.replaceChildren(row);ready=true;
+   }catch{output.textContent='Не удалось загрузить кадры. Посмотрите видео выше.'}
+   finally{clearTimeout(timer);ctrl.abort();clip.removeAttribute('src');clip.load();if(src)URL.revokeObjectURL(src);compare.disabled=false}
+ };
+})();

@@ -9,3 +9,19 @@
 .studio-proof a,.studio-route a,.studio-related .studio-service{display:inline-flex;align-items:center;min-height:44px;margin:0 18px 8px 0;text-decoration:underline;text-underline-offset:5px;font:500 14px/1.6 Montserrat,Arial,sans-serif}
 .intro-tailor .why-line{font:500 11px/1.5 Montserrat,Arial,sans-serif;letter-spacing:.11em;text-transform:uppercase;margin:0 0 7px}
 @media(max-width:760px){.studio-proof,.studio-route{display:block}.studio-proof h2,.studio-route h2{margin-bottom:20px}.intro-tailor .why-line{font-size:10px;letter-spacing:.08em}}
+
+.studio-related{padding-block:clamp(34px,5vw,76px);border-top:1px solid var(--line);color:var(--accent,var(--wine))}
+.studio-related>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px;margin:26px 0 15px}
+.studio-related>div a{display:flex;align-items:center;gap:clamp(14px,2vw,28px);font:400 clamp(23px,2vw,34px)/1.16 Atelier,Georgia,serif;text-decoration:none}
+.studio-related img{object-fit:cover;width:clamp(93px,10vw,151px);height:auto;aspect-ratio:4/5}
+.studio-related>div a:hover span{text-decoration:underline;text-underline-offset:5px}
+.media-links .studio-to{display:inline-flex;align-items:center;order:1;font-size:14px;text-decoration:underline;text-underline-offset:4px}
+.media-links .media-source{order:2}
+.work-detail{margin:0 0 12px;color:var(--accent,var(--wine))}
+.work-detail summary{font:400 21px/1.26 Atelier,Georgia,serif;cursor:pointer;padding:9px 0;min-height:44px}
+.media-copy .work-detail p{font-size:15px;line-height:1.55;margin:6px 0}
+.pair-open{display:block;width:100%;margin:12px 0 0;min-height:47px;font:500 14px/1.4 Montserrat,Arial,sans-serif;background:transparent;color:inherit;border:1px solid currentColor;cursor:pointer}
+.pair-result{font:400 14px/1.4 Montserrat,Arial,sans-serif;margin:12px 0}
+.pair-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.pair-grid figure{margin:0}.pair-grid canvas{display:block;width:100%;height:auto}.pair-grid figcaption{font-size:14px;margin-top:8px}
+@media(max-width:680px){.studio-related>div{grid-template-columns:1fr;gap:16px}.studio-related img{width:85px}.media-copy .media-links{gap:4px 16px}.studio-related>div a{font-size:22px}}
