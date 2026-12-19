@@ -1,0 +1,152 @@
+/* Show two real frames side by side. The camera moved between takes. */
+(()=>{
+ const box=document.querySelector('.frame-demo'),video=box?.querySelector('video');
+ if(!video)return;
+ const compare=document.createElement('button');
+ compare.type='button';compare.className='pair-open';
+ compare.textContent='Сравнить два кадра рядом';
+ compare.dataset.analyticsEvent='before_after_open';
+ const output=document.createElement('div');output.className='pair-result';
+ output.id='pair-result';output.hidden=true;output.setAttribute('role','status');
+ compare.setAttribute('aria-controls',output.id);compare.setAttribute('aria-expanded','false');
+ box.append(compare,output);
+ let ready=false;
+ compare.onclick=async()=>{
+   output.hidden=!output.hidden;
+   compare.setAttribute('aria-expanded',String(!output.hidden));
+   compare.textContent=output.hidden?'Сравнить два кадра рядом':'Скрыть сравнение';
+   if(output.hidden||ready)return;
+   video.pause();
+   compare.disabled=true;output.textContent='Загружаем два кадра…';
+   const clip=document.createElement('video');clip.muted=true;clip.playsInline=true;
+   const ctrl=new AbortController();let src;
+   const wait=event=>new Promise((resolve,reject)=>{
+     clip.addEventListener(event,resolve,{once:true,signal:ctrl.signal});
+     clip.addEventListener('error',reject,{once:true,signal:ctrl.signal});
+     ctrl.signal.addEventListener('abort',reject,{once:true});
+   });
+   const timer=setTimeout(()=>ctrl.abort(),22000);
+   try{
+     const sources=[...video.querySelectorAll('source')];
+     const compact=sources.find(e=>e.media&&e.media.includes('600px'));
+     const url=compact?.src||video.currentSrc||sources.find(e=>!e.media||matchMedia(e.media).matches)?.src;
+     if(!url)throw Error();
+     const res=await fetch(url,{mode:'same-origin',signal:ctrl.signal});
+     if(!res.ok)throw Error();
+     src=URL.createObjectURL(await res.blob());
+     const load=wait('loadeddata');clip.preload='auto';clip.src=src;await load;
+     const row=document.createElement('div');row.className='pair-grid';
+     for(const [t,name] of [[2,'До навески'],[15,'С портьерами']]){
+       const seek=wait('seeked');clip.currentTime=t;await seek;
+       const item=document.createElement('figure'),canvas=document.createElement('canvas'),cap=document.createElement('figcaption');
+       canvas.width=Math.min(640,clip.videoWidth);canvas.height=Math.round(canvas.width*clip.videoHeight/clip.videoWidth);
+       canvas.setAttribute('role','img');canvas.setAttribute('aria-label','Окно спальни. '+name);
+       canvas.getContext('2d').drawImage(clip,0,0,canvas.width,canvas.height);
+       cap.textContent=name;item.append(canvas,cap);row.append(item);
+     }
+     output.replaceChildren(row);ready=true;
+   }catch{output.textContent='Не удалось загрузить кадры. Посмотрите видео выше.'}
+   finally{clearTimeout(timer);ctrl.abort();clip.removeAttribute('src');clip.load();if(src)URL.revokeObjectURL(src);compare.disabled=false}
+ };
+})();
+
+(()=>{
+ const group=document.querySelector('.view-switch'),grid=document.querySelector('.portfolio-spread');
+ if(!group||!grid)return;
+ const media=matchMedia('(max-width:760px)');
+ const controls=[...group.querySelectorAll('button')];
+ const setView=active=>{
+   grid.classList.toggle('quick-look',active);
+   controls.forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.view==='grid')===active)));
+   for(const img of grid.querySelectorAll('.project img')){
+     if(!img.dataset.originalSizes)img.dataset.originalSizes=img.sizes;
+     img.sizes=active?'calc(50vw - 26px)':img.dataset.originalSizes;
+   }
+ };
+ const update=()=>{group.hidden=!media.matches;if(!media.matches)setView(false)};
+ controls.forEach(btn=>btn.onclick=()=>setView(btn.dataset.view==='grid'));
+ media.addEventListener('change',update);update();
+})();
+(()=>{
+ const previews=document.querySelectorAll('img[data-studio-srcset]');
+ if(!previews.length)return;
+ const upgrade=img=>{img.srcset=img.dataset.studioSrcset;delete img.dataset.studioSrcset};
+ if(!('IntersectionObserver' in window)){previews.forEach(upgrade);return}
+ const near=new IntersectionObserver(entries=>{
+   for(const entry of entries)if(entry.isIntersecting){
+     upgrade(entry.target);near.unobserve(entry.target);
+   }
+ },{rootMargin:'320px 260px'});
+ previews.forEach(img=>near.observe(img));
+})();
+
+document.addEventListener('DOMContentLoaded',()=>{
+ const box=document.querySelector('#gallery-dialog'),grid=document.querySelector('.portfolio-spread');
+ if(!box||!grid)return;
+ const img=box.querySelector('img'),bar=box.querySelector('.media-gallery-controls');
+ if(!bar)return;
+ const view=document.createElement('div'),toggle=document.createElement('button');
+ view.className='zoom-pane';
+ img.before(view);view.append(img);
+ toggle.className='zoom-control';toggle.type='button';
+ bar.after(toggle);bar.append(toggle);
+ function zoom(on,x=.5,y=.5){
+   view.classList.toggle('enlarged',on);view.tabIndex=on?0:-1;
+   toggle.textContent=on?'Уменьшить':'Увеличить';
+   toggle.setAttribute('aria-pressed',String(on));
+   view.scrollLeft=on?view.scrollWidth*x-view.clientWidth/2:0;
+   view.scrollTop=on?view.scrollHeight*y-view.clientHeight/2:0;
+ }
+ toggle.onclick=()=>zoom(!view.matches('.enlarged'));
+ img.addEventListener('click',e=>{
+   const r=img.getBoundingClientRect();
+   const scale=Math.min(r.width/img.naturalWidth,r.height/img.naturalHeight);
+   if(scale>0)zoom(!view.matches('.enlarged'),.5+(e.clientX-r.left-r.width/2)/(img.naturalWidth*scale),.5+(e.clientY-r.top-r.height/2)/(img.naturalHeight*scale));
+ });
+ view.addEventListener('touchstart',e=>{if(view.matches('.enlarged'))e.stopPropagation()},{capture:true,passive:true});
+ view.addEventListener('keydown',e=>{if(view.matches('.enlarged')&&e.key.startsWith('Arrow'))e.stopPropagation()});
+ new MutationObserver(()=>zoom(false)).observe(img,{attributeFilter:['src']});
+ box.addEventListener('close',()=>zoom(false));
+ zoom(false);
+});
+(()=>{
+ const contact=document.querySelector('#contact-dialog');
+ if(!contact)return;
+ const photo=document.createElement('details');
+ photo.className='shoot-help';
+ photo.innerHTML='<summary>Как сфотографировать окно</summary><div><svg aria-hidden="true" viewBox="0 0 220 124" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="4" y="6" width="125" height="111" rx="3"/><path d="M4 19h125M4 105h125M31 33h72v48H31zM66 33v48M25 81h84M42 86h50v12H42zM49 89v6m8-6v6m8-6v6m8-6v6m8-6v6M21 25h92"/><circle cx="102" cy="27" r="13"/><path d="M114 22l58 6m-65 11 57 47" stroke-dasharray="3 4"/><circle cx="180" cy="58" r="32"/><path d="M155 39h49M159 51h36v6h-36zM171 40v10m9-10v10M190 57v23m-6-23v24M173 69h-5v12"/></svg><ol><li>Отойдите так, чтобы в кадр вошли потолок, пол и обе стороны окна.</li><li>Снимите карниз или нишу сбоку. Покажите ручку, радиатор и мебель рядом.</li></ol></div><p>Проверьте, что в кадре нет людей и документов. Приложите снимки в чате самостоятельно.</p>';
+ contact.querySelector('.dialog-note')?.before(photo);
+ contact.addEventListener('close',()=>photo.open=false);
+ const hours=document.querySelector('.contact-hours');
+ const note=contact.querySelector('.dialog-note');
+ const mobile=document.querySelector('.mobile-contact a[href^="tel"]');
+ if(!hours&&!mobile)return;
+ const initial=hours?.textContent,normal=note?.textContent;
+ const dateFormat=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Moscow',weekday:'short',hour:'2-digit',hourCycle:'h23'});
+ const write=document.createElement('a');
+ write.href='#contact';write.className='after-hours';write.textContent='Написать ↗';write.hidden=true;
+ write.dataset.analyticsEvent='after_hours_chat';
+ const original=mobile?.nextElementSibling;
+ if(mobile&&original?.getAttribute('href')!=='#contact')mobile.after(write);
+ function refresh(){
+   const data=Object.fromEntries(dateFormat.formatToParts(new Date()).map(x=>[x.type,x.value]));
+   const off=data.weekday==='Sun'||Number(data.hour)<10||Number(data.hour)>=19;
+   if(hours)hours.textContent=off?'Сейчас вне часов работы. Оставьте сообщение в чате. '+initial:initial+' · по Москве';
+   if(note)note.textContent=off?'Мастерская сейчас закрыта. Напишите в чат, чтобы Татьяна ответила в рабочее время. Пн–Сб 10:00–19:00 по Москве.':normal;
+   if(write.isConnected){write.hidden=!off;mobile.hidden=off}
+ }
+ refresh();setInterval(refresh,60000);
+ window.addEventListener('pageshow',refresh);
+})();
+(()=>{
+ const filter=document.querySelector('.read-filter');if(!filter)return;
+ const cards=[...document.querySelectorAll('.journal-card[data-group]')];
+ const buttons=[...filter.querySelectorAll('button')];
+ function select(button){
+   for(const btn of buttons)btn.setAttribute('aria-pressed',String(btn===button));
+   const group=button.dataset.topic;
+   for(const card of cards)card.hidden=!!group&&card.dataset.group!==group;
+   filter.querySelector('span').textContent='Статей — '+cards.filter(c=>!c.hidden).length;
+ }
+ filter.hidden=false;buttons.forEach(btn=>btn.onclick=()=>select(btn));select(buttons[0]);
+})();
