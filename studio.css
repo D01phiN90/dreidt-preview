@@ -50,3 +50,17 @@
  .media-section .media-count{margin-bottom:10px;font-size:13px}
 }
 @media(prefers-reduced-motion:reduce){.studio-related *,.portfolio-spread *,.view-switch *{animation:none!important;transition:none!important}}
+
+.media-grid.portfolio-spread .media-item:nth-child(n){margin-top:0;animation:none}
+.media-grid.portfolio-spread .media-item .project img{object-fit:cover;object-position:50% 49%}
+.media-grid.portfolio-spread .media-item .project{aspect-ratio:3/4}
+#gallery-dialog .zoom-pane{display:flex;justify-content:center;overflow:auto;overscroll-behavior:contain}
+#gallery-dialog .zoom-pane img{display:block;width:100%;cursor:zoom-in}
+#gallery-dialog .zoom-pane.enlarged{display:block;max-height:58dvh;scrollbar-width:thin}
+#gallery-dialog .zoom-pane.enlarged img{width:205%;max-width:none;max-height:none;min-height:0;height:auto;touch-action:pan-x pan-y pinch-zoom;cursor:zoom-out}
+#gallery-dialog .zoom-control{background:none;border:0;color:inherit;font:500 14px/1.3 Montserrat,sans-serif;cursor:pointer;min-height:44px;text-decoration:underline;text-underline-offset:4px}
+#gallery-dialog .zoom-pane:focus-visible{outline:2px solid currentColor}
+#gallery-dialog .media-gallery-controls{gap:clamp(8px,2vw,20px)}
+#gallery-dialog .media-gallery-position{white-space:nowrap}
+#gallery-dialog:has(.zoom-pane){padding-top:46px}
+@media(max-width:500px){#gallery-dialog:has(.zoom-pane){width:calc(100% - 16px);padding-inline:10px}#gallery-dialog .zoom-control{font-size:13px}#gallery-dialog .media-gallery-controls button.zoom-control{padding:3px}}

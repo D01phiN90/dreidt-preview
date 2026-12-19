@@ -79,3 +79,33 @@
  },{rootMargin:'320px 260px'});
  previews.forEach(img=>near.observe(img));
 })();
+
+document.addEventListener('DOMContentLoaded',()=>{
+ const box=document.querySelector('#gallery-dialog'),grid=document.querySelector('.portfolio-spread');
+ if(!box||!grid)return;
+ const img=box.querySelector('img'),bar=box.querySelector('.media-gallery-controls');
+ if(!bar)return;
+ const view=document.createElement('div'),toggle=document.createElement('button');
+ view.className='zoom-pane';
+ img.before(view);view.append(img);
+ toggle.className='zoom-control';toggle.type='button';
+ bar.after(toggle);bar.append(toggle);
+ function zoom(on,x=.5,y=.5){
+   view.classList.toggle('enlarged',on);view.tabIndex=on?0:-1;
+   toggle.textContent=on?'Уменьшить':'Увеличить';
+   toggle.setAttribute('aria-pressed',String(on));
+   view.scrollLeft=on?view.scrollWidth*x-view.clientWidth/2:0;
+   view.scrollTop=on?view.scrollHeight*y-view.clientHeight/2:0;
+ }
+ toggle.onclick=()=>zoom(!view.matches('.enlarged'));
+ img.addEventListener('click',e=>{
+   const r=img.getBoundingClientRect();
+   const scale=Math.min(r.width/img.naturalWidth,r.height/img.naturalHeight);
+   if(scale>0)zoom(!view.matches('.enlarged'),.5+(e.clientX-r.left-r.width/2)/(img.naturalWidth*scale),.5+(e.clientY-r.top-r.height/2)/(img.naturalHeight*scale));
+ });
+ view.addEventListener('touchstart',e=>{if(view.matches('.enlarged'))e.stopPropagation()},{capture:true,passive:true});
+ view.addEventListener('keydown',e=>{if(view.matches('.enlarged')&&e.key.startsWith('Arrow'))e.stopPropagation()});
+ new MutationObserver(()=>zoom(false)).observe(img,{attributeFilter:['src']});
+ box.addEventListener('close',()=>zoom(false));
+ zoom(false);
+});
