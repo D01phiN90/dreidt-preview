@@ -190,3 +190,11 @@ document.addEventListener('DOMContentLoaded',()=>{
  }
  refresh();
 })();
+(()=>{
+ const menu=document.querySelector('.menu-toggle'),nav=document.querySelector('#navigation');
+ if(!menu||!nav)return;
+ const close=()=>{if(menu.getAttribute('aria-expanded')==='true')menu.click()};
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.classList.contains('open'))menu.focus()},true);
+ document.addEventListener('click',e=>{if(!nav.contains(e.target)&&!menu.contains(e.target))close()});
+ document.addEventListener('focusin',e=>{if(!nav.contains(e.target)&&!menu.contains(e.target))close()});
+})();
