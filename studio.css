@@ -85,3 +85,14 @@
 @media(min-width:680px){.shoot-help>div{display:flex;align-items:center;gap:16px}.shoot-help svg{flex:0 0 36%}}
 @media(max-width:405px){.finder summary small{white-space:normal;font-size:12px;max-width:60px}.fit-swatch button{flex-basis:83px}}
 @media(prefers-reduced-motion:no-preference){.finder .advice>.option-grid{animation:appear-fit .22s ease-out}@keyframes appear-fit{from{opacity:.55;transform:translateY(4px)}}}
+.craft-meet{padding-block:clamp(35px,5vw,75px);border-top:1px solid var(--line);color:var(--accent,var(--wine))}
+.craft-meet h2{max-width:23ch;font:400 clamp(32px,4vw,55px)/1.08 Atelier,Georgia,serif;letter-spacing:-.03em;text-wrap:balance;margin:12px 0 25px}
+.craft-meet p:not(.eyebrow),.craft-parts a{font:400 16px/1.65 Montserrat,Arial,sans-serif;max-width:65ch;color:var(--ink)}
+.craft-meet .text-link{display:inline-flex;align-items:center;margin-right:16px;min-height:44px}
+.craft-meet>div,.craft-parts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px;margin-block:18px}
+.craft-meet .craft-strip,.craft-parts,.craft-meet .craft-parts{grid-template-columns:repeat(3,minmax(0,1fr))}
+.craft-meet h3{font:400 clamp(25px,2.4vw,34px)/1.12 Atelier,Georgia,serif;margin:15px 0}
+.craft-strip img{display:block;width:100%;aspect-ratio:1.04;object-fit:cover}
+.craft-strip article,.craft-parts article{border-top:1px solid var(--line);padding:16px 0}
+.craft-parts a{text-decoration:underline;text-underline-offset:5px}
+@media(max-width:800px){.craft-meet>div,.craft-parts,.craft-meet .craft-strip,.craft-meet .craft-parts{grid-template-columns:1fr;gap:14px}.craft-strip img{aspect-ratio:1.35}.craft-meet .button{white-space:normal;line-height:1.3}}
