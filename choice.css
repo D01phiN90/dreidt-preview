@@ -388,3 +388,18 @@ main .reading{margin-block:0}
 
 a.start-plan{display:flex;width:fit-content;max-width:100%;margin:12px 0 0;padding-block:10px;font-size:15px;line-height:1.55;white-space:normal}
 
+
+/* Two ways to start, with or without measurements. */
+.loom .loom-action .photo-start,.v-actions .photo-start{display:inline-flex;justify-content:center;align-items:center;gap:14px;min-height:50px;max-width:100%;padding:14px 22px}
+.loom .loom-action>div{margin-top:19px}
+.loom .loom-action>small{display:block;margin-top:3px}
+.size-start{font:400 14px/1.5 Montserrat,Arial,sans-serif;display:inline-flex;align-items:center;min-height:44px;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}
+.v-copy .size-start{margin-top:6px;color:inherit}
+.estimate .estimate-panel p.estimate-caption{font:400 14px/1.55 Montserrat,Arial,sans-serif;margin:0 0 16px;max-width:48ch}
+@media(max-width:760px){
+ .loom .loom-action>div{margin-top:14px;gap:4px 20px}
+ .loom .loom-action .photo-start{width:100%;font-size:15px}
+ .loom .loom-action>small,.v-copy .size-start{display:none}
+ .v-actions .photo-start{padding-inline:10px}
+ .loom .loom-action p{line-height:1.48}
+}
