@@ -159,3 +159,34 @@ document.addEventListener('DOMContentLoaded',()=>{
    message.value=message.value.trimEnd()+'\nЕсли это мой первый заказ, прошу учесть промокод АТЕЛЬЕ10 на скидку 10% на пошив штор.';
  }).observe(box,{attributeFilter:['open']});
 })();
+
+(()=>{
+ for(const b of document.querySelectorAll('.silk-copy')){
+ b.hidden=false;b.onclick=async()=>{try{await navigator.clipboard.writeText('АТЕЛЬЕ10');b.textContent='Код скопирован'}catch{const field=document.createElement('input');field.value='АТЕЛЬЕ10';field.readOnly=true;field.setAttribute('aria-label','Выделенный промокод');b.replaceWith(field);field.select()}}}
+ const help=document.querySelector('.silk-help');
+ if(help){
+ const seen=new Set(),box=document.querySelector('#gallery-dialog');
+ box?.addEventListener('close',()=>{if(seen.size>=3){help.hidden=false;document.querySelector('.media-item:not([hidden])')?.closest('.media-section')?.before(help)}});
+ document.querySelectorAll('.media-item .project').forEach(btn=>btn.addEventListener('click',()=>seen.add(btn.id)));
+ }
+ const ask=document.querySelector('#silk-ask');if(!ask)return;
+ const tones=['Бежевые','Белые','Серые','Цветные'],styles=['Минимализм','Мягкая классика','Акцент на цвете'];
+ const works=[['kitchen-wave','Бархат и тюль','Проверьте ритм складок на крупном образце бархата.'],['peach-curtains','Пудровые портьеры','Сравните этот оттенок с обивкой при вечернем освещении.'],['kids-grey','Спокойный серый','Примерьте серый без рисунка рядом с самым ярким предметом.'],['master-bedroom','Оливковый текстиль','Повторите в текстиле один из оттенков мебели.'],['living-niche','Портьеры в нише','Простая однотонная ткань подчеркнёт вертикаль окна.'],['hand-pleats','Ручная складка','Посмотрите, как меняется глубина цвета в складке.']];
+ let tone=0,style=0;
+ function refresh(){
+ const [pic,name,tip]=works[[[4,0,3],[2,5,1],[4,1,3],[2,5,0]][tone][style]];
+ const root=document.querySelector('#silk-img');
+ root.src='maps-'+pic+'-960.webp';root.alt=name;
+ document.querySelector('#silk-name').textContent=name;
+ document.querySelector('#silk-tip').textContent=['Сравните тёплый и нейтральный подтон со стеной.','Разложите рядом два оттенка белого тюля.','Проверьте, как ткань смотрится на сером фоне в тени.','Возьмите с собой образец краски или обоев.'][tone]+' '+tip;
+ const link=document.querySelector('#silk-work');link.hash='photo-maps-'+pic;
+ ask.dataset.brief='Здравствуйте, Татьяна! У меня '+tones[tone].toLowerCase()+' стены. Мне нравится вариант «'+styles[style]+'». Можно подобрать ткань по фото моей комнаты? Пример — '+link.href;
+ }
+ for(const [name,labels] of [['tones',tones],['styles',styles]]){
+ const group=document.querySelector('.silk-'+name);
+ labels.forEach((label,i)=>{const b=document.createElement('button');b.textContent=label;b.type='button';b.setAttribute('aria-pressed',String(!i));
+ if(name==='tones')b.style.setProperty('--sw',['#d8c0a3','#fff','#acaba8','#829786'][i]);
+ b.onclick=()=>{for(const other of group.children)other.setAttribute('aria-pressed',String(other===b));if(name==='tones')tone=i;else style=i;refresh()};group.append(b)})
+ }
+ refresh();
+})();
