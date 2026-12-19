@@ -173,6 +173,21 @@ document.addEventListener('DOMContentLoaded',()=>{
  const tones=['Бежевые','Белые','Серые','Цветные'],styles=['Минимализм','Мягкая классика','Акцент на цвете'];
  const works=[['kitchen-wave','Бархат и тюль','Проверьте ритм складок на крупном образце бархата.'],['peach-curtains','Пудровые портьеры','Сравните этот оттенок с обивкой при вечернем освещении.'],['kids-grey','Спокойный серый','Примерьте серый без рисунка рядом с самым ярким предметом.'],['master-bedroom','Оливковый текстиль','Повторите в текстиле один из оттенков мебели.'],['living-niche','Портьеры в нише','Простая однотонная ткань подчеркнёт вертикаль окна.'],['hand-pleats','Ручная складка','Посмотрите, как меняется глубина цвета в складке.']];
  let tone=0,style=0;
+ const options=[
+ ['Комната',['Спальня','Гостиная','Детская','Кухня']],
+ ['Что важно?',['Затемнить комнату','Скрыть от взглядов','Оставить больше света','Освободить подоконник']],
+ ['Карниз',['Уже есть','Нужен новый','Пока не знаю']]
+ ];
+ const choices=options.map(([caption,values])=>{
+   const field=document.createElement('label'),select=document.createElement('select');
+   field.className='silk-select';field.textContent=caption;
+   select.add(new Option('Можно пропустить',''));
+   for(const value of values)select.add(new Option(value,value));
+   select.onchange=refresh;field.append(select);
+   document.querySelector('#silk-name').parentNode.before(field);return select;
+ });
+ const note=document.createElement('p');document.querySelector('#silk-tip').after(note);
+
  function refresh(){
  const [pic,name,tip]=works[[[4,0,3],[2,5,1],[4,1,3],[2,5,0]][tone][style]];
  const root=document.querySelector('#silk-img');
@@ -181,6 +196,14 @@ document.addEventListener('DOMContentLoaded',()=>{
  document.querySelector('#silk-tip').textContent=['Сравните тёплый и нейтральный подтон со стеной.','Разложите рядом два оттенка белого тюля.','Проверьте, как ткань смотрится на сером фоне в тени.','Возьмите с собой образец краски или обоев.'][tone]+' '+tip;
  const link=document.querySelector('#silk-work');link.hash='photo-maps-'+pic;
  ask.dataset.brief='Здравствуйте, Татьяна! У меня '+tones[tone].toLowerCase()+' стены. Мне нравится вариант «'+styles[style]+'». Можно подобрать ткань по фото моей комнаты? Пример — '+link.href;
+ const [room,goal,rail]=choices.map(el=>el.selectedIndex);
+ note.textContent=[
+ ['','Для спальни проверьте, где утром остаются полоски света.','В гостиной посмотрите, даёт ли окно блики на экране.','В детской оставьте доступ к ручке окна и обсудите безопасное управление без свисающих шнуров.','На кухне проверьте, не задевает ли створка ткань.'][room],
+ ['','Проверьте образец на просвет и обсудите перекрытие по бокам окна.','Вечером при включённом свете одного тюля может быть мало. Обсудите второй слой.','Сравните прозрачность тюля у окна, сложив ткань в несколько складок.','Рассмотрите римскую штору и проверьте высоту собранного полотна.'][goal],
+ ['','Пришлите крупный план креплений карниза.','Покажите на фото участок от окна до потолка.','Для начала хватит общего вида окна.'][rail]
+ ].filter(Boolean).join(' ');
+ if(room||goal||rail)ask.dataset.brief=ask.dataset.brief.replace('Пример — ',choices.map((el,i)=>el.value?options[i][0].replace('?','')+': '+el.value.toLowerCase()+'. ':'').join('')+'Можно отдельно оценить ткань, пошив и дополнительные работы? Пример — ');
+
  }
  for(const [name,labels] of [['tones',tones],['styles',styles]]){
  const group=document.querySelector('.silk-'+name);

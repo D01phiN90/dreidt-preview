@@ -166,3 +166,6 @@ body:has(dialog[open]) .mobile-contact{visibility:hidden}
 #measure-sheet ul{list-style:none;padding:0;max-width:68ch}#measure-sheet li{margin:14px 0}#measure-sheet input{width:20px;height:20px;vertical-align:middle;accent-color:#581922}
 .silk-steps{max-width:65ch;line-height:1.55}.silk-steps li{padding:10px 0;border-bottom:1px solid var(--line)}
 @media print{body:has(#measure-sheet) :is(header,footer,nav,dialog,button,main>:not(.silk),.silk>p){display:none!important}body:has(#measure-sheet) .silk{font:12pt/1.3 Georgia;color:black;padding:0;width:100%}#measure-sheet li{break-inside:avoid}}
+.silk-select{display:block;font-weight:500;margin:0 0 15px}
+.silk-select select{display:block;width:100%;margin-top:5px;border:1px solid #b59886;padding:12px;background:#fffaf4;color:#581922;font-family:inherit;font-size:16px;border-radius:4px}
+#silk-img{height:auto}
