@@ -198,3 +198,17 @@ document.addEventListener('DOMContentLoaded',()=>{
  document.addEventListener('click',e=>{if(!nav.contains(e.target)&&!menu.contains(e.target))close()});
  document.addEventListener('focusin',e=>{if(!nav.contains(e.target)&&!menu.contains(e.target))close()});
 })();
+(()=>{
+ const sheet=document.getElementById('measure-sheet');if(!sheet)return;
+ const save=document.querySelector('#sheet-save'),printBtn=document.querySelector('#sheet-print');
+ save.hidden=printBtn.hidden=false;
+ printBtn.onclick=()=>window.print();
+ save.onclick=()=>{
+ const link=document.createElement('a');
+ const body=[...sheet.querySelectorAll('h2,p,li')].map(el=>(el.matches('li')?'☐ ':'')+el.textContent).join('\r\n\r\n');
+ link.download='Драйдт — перед замером.txt';link.href=URL.createObjectURL(new Blob(['\ufeffДрайдт. Подготовка к замеру\r\n\r\n',body],{type:'text/plain;charset=utf-8'}));link.click();setTimeout(()=>URL.revokeObjectURL(link.href),3000)
+ };
+ for(const li of sheet.querySelectorAll('li')){
+ const box=document.createElement('input');box.type='checkbox';const label=document.createElement('label');label.append(box,' '+li.textContent);li.replaceChildren(label)
+ }
+})();
