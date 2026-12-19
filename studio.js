@@ -28,7 +28,8 @@
    const timer=setTimeout(()=>ctrl.abort(),22000);
    try{
      const sources=[...video.querySelectorAll('source')];
-     const url=video.currentSrc||sources.find(e=>!e.media||matchMedia(e.media).matches)?.src;
+     const compact=sources.find(e=>e.media&&e.media.includes('600px'));
+     const url=compact?.src||video.currentSrc||sources.find(e=>!e.media||matchMedia(e.media).matches)?.src;
      if(!url)throw Error();
      const res=await fetch(url,{mode:'same-origin',signal:ctrl.signal});
      if(!res.ok)throw Error();
@@ -65,4 +66,16 @@
  const update=()=>{group.hidden=!media.matches;if(!media.matches)setView(false)};
  controls.forEach(btn=>btn.onclick=()=>setView(btn.dataset.view==='grid'));
  media.addEventListener('change',update);update();
+})();
+(()=>{
+ const previews=document.querySelectorAll('img[data-studio-srcset]');
+ if(!previews.length)return;
+ const upgrade=img=>{img.srcset=img.dataset.studioSrcset;delete img.dataset.studioSrcset};
+ if(!('IntersectionObserver' in window)){previews.forEach(upgrade);return}
+ const near=new IntersectionObserver(entries=>{
+   for(const entry of entries)if(entry.isIntersecting){
+     upgrade(entry.target);near.unobserve(entry.target);
+   }
+ },{rootMargin:'320px 260px'});
+ previews.forEach(img=>near.observe(img));
 })();
