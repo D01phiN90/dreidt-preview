@@ -85,7 +85,7 @@
       row.querySelector('button').onclick=()=>{row.remove();update();add.focus()};
       rows.append(row); update();label.focus();
     });
-    function update() {
+    function update(mode) {
       const roman=model?.value==='roman';
       const many=syncRows();
       const multiple=estimate.querySelector('.several-windows');
@@ -124,6 +124,7 @@
         get('[data-ready]')?'Желаемый срок — '+get('[data-ready]')+'.':'',
         many?'Можно рассчитать стоимость отдельно по комнатам?':'',
         fabric?.value ? (fabric.selectedIndex===5?'Есть пример ткани на фото.':'Интересует ткань — '+fabric.value.toLowerCase()+'.') : '',
+        mode==='compare'?'Сравните, пожалуйста, стоимость пошива «Стандарт» и «Премиум» для одной ткани. Чем отличается обработка и что входит в каждый вариант?':
         finish?.value ? (finish.selectedIndex===3?'Сравните, пожалуйста, пошив «Стандарт» и «Премиум» для одной ткани.':'Пошив — «'+finish.value+'».') : '',
         light.selectedIndex ? 'Хочу '+light.value.toLowerCase()+'.' : '',
         roman?'':['', 'Хочу оставить свой карниз.', 'Включите, пожалуйста, новый карниз в расчёт.'][rail.selectedIndex],
@@ -143,6 +144,21 @@
     estimate.querySelectorAll('[hidden]').forEach(el => el.hidden = false);
     estimate.addEventListener('change', update);
     estimate.addEventListener('input', update);
+    const compare=estimate.closest('#prices')?.querySelector('.sew-request');
+    if(compare&&matchMedia('(max-width:850px)').matches)compare.closest('details').open=false;
+    compare?.addEventListener('click',event=>{
+      update();
+      if(action.getAttribute('aria-disabled')==='true'){
+        event.preventDefault();
+        const bad=[...estimate.querySelectorAll('input[aria-invalid="true"]')].find(x=>!x.closest('[hidden]'));
+        if(bad){bad.closest('details').open=true;bad.focus()}
+        return;
+      }
+      // Compare both finishes for this request only; keep the visitor's original choice.
+      update('compare');
+      compare.dataset.brief=action.dataset.brief;
+      update();
+    });
     action.addEventListener('click', event => {
       update();
       const problem = [...estimate.querySelectorAll('input[aria-invalid="true"]')].find(input=>!input.closest('[hidden]'));
