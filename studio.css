@@ -25,3 +25,28 @@
 .pair-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .pair-grid figure{margin:0}.pair-grid canvas{display:block;width:100%;height:auto}.pair-grid figcaption{font-size:14px;margin-top:8px}
 @media(max-width:680px){.studio-related>div{grid-template-columns:1fr;gap:16px}.studio-related img{width:85px}.media-copy .media-links{gap:4px 16px}.studio-related>div a{font-size:22px}}
+
+.view-switch[hidden]{display:none}
+.journal-text p{line-height:1.75;max-width:65ch}
+.journal-text h2,.journal-card h2{text-wrap:balance}
+.journal-story .journal-related{display:flex;flex-wrap:wrap;gap:6px 18px}
+.journal-story .journal-related a{display:inline-flex;min-height:44px;align-items:center}
+.journal-card a:focus-visible,.studio-related a:focus-visible,.work-detail summary:focus-visible,.pair-open:focus-visible{outline:2px solid currentColor;outline-offset:4px}
+@media(max-width:760px){
+ .view-switch{display:flex;gap:4px;background:var(--tint,#f0e8df);padding:4px;margin:0 0 20px}
+ .view-switch button{cursor:pointer;flex:1;background:transparent;color:inherit;min-height:44px;border:0;font:500 14px/1.3 Montserrat,Arial,sans-serif}
+ .view-switch button[aria-pressed=true]{color:var(--paper,#fff);background:var(--accent,var(--wine,#581922))}
+ .media-section .quick-look{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 12px}
+ .quick-look .media-item{position:relative;min-width:0}
+ .quick-look .media-copy>:not(.save-row,h3),.quick-look .media-label,.quick-look .image-open,.quick-look .save-work span{display:none}
+ .quick-look .media-copy{padding:9px 0 0}
+ .quick-look .media-copy h3{margin:0;font-size:clamp(18px,4.7vw,23px);line-height:1.13}
+ .quick-look .save-row{position:absolute;top:6px;right:6px;z-index:2;margin:0}
+ .quick-look .save-work{border:0;background:var(--paper,#fff);color:var(--accent,var(--wine));width:44px;height:44px;padding:0;border-radius:50%}
+ .quick-look .project img{object-fit:contain}
+ .journal-text p{font-size:16px;line-height:1.64}
+ .journal-story .journal-related{gap:0 12px}
+ .media-filters{gap:6px}
+ .media-section .media-count{margin-bottom:10px;font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){.studio-related *,.portfolio-spread *,.view-switch *{animation:none!important;transition:none!important}}

@@ -48,3 +48,21 @@
    finally{clearTimeout(timer);ctrl.abort();clip.removeAttribute('src');clip.load();if(src)URL.revokeObjectURL(src);compare.disabled=false}
  };
 })();
+
+(()=>{
+ const group=document.querySelector('.view-switch'),grid=document.querySelector('.portfolio-spread');
+ if(!group||!grid)return;
+ const media=matchMedia('(max-width:760px)');
+ const controls=[...group.querySelectorAll('button')];
+ const setView=active=>{
+   grid.classList.toggle('quick-look',active);
+   controls.forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.view==='grid')===active)));
+   for(const img of grid.querySelectorAll('.project img')){
+     if(!img.dataset.originalSizes)img.dataset.originalSizes=img.sizes;
+     img.sizes=active?'calc(50vw - 26px)':img.dataset.originalSizes;
+   }
+ };
+ const update=()=>{group.hidden=!media.matches;if(!media.matches)setView(false)};
+ controls.forEach(btn=>btn.onclick=()=>setView(btn.dataset.view==='grid'));
+ media.addEventListener('change',update);update();
+})();
