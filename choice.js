@@ -79,7 +79,7 @@
    const fields=[...panel.querySelectorAll('select[data-choice]')];
    const model=one('[data-model]',panel);
    const options=[
-    [['Спальня','maps-master-bedroom'],['Гостиная','maps-peach-curtains'],['Кухня','maps-kitchen-wave'],['Детская','maps-kids-grey']],
+    [['Спальня','maps-master-bedroom'],['Гостиная',document.querySelector('script[src*="burgundy.js"]')?'maps-living-niche':'maps-peach-curtains'],['Кухня','maps-kitchen-wave'],['Детская','maps-kids-grey']],
     [['Затемнить комнату','maps-hand-pleats'],['Сохранить свет','maps-dining-tulle'],['Скрыть окно от взглядов','work-grey'],['Связать шторы с интерьером','maps-blue-bedspread']],
     [['Освободить подоконник','maps-roman'],['Оформить окно до пола','yandex-red-sofa'],['Оформить высокие окна','maps-tall-window'],['Пока не знаю','folds']]
    ];
