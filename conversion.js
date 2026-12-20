@@ -269,7 +269,7 @@
       catch (_) { copied = false; }
     }
     if (copied) {
-      if (currentRequest) setStatus('Запрос скопирован. Вставьте его в MAX или Telegram. Фото можно прикрепить там же.');
+      if (currentRequest) setStatus('Запрос скопирован. Вставьте его в чат. Фото можно прикрепить там же.');
       if(!openingChat)track(eventName(button.dataset.analyticsEvent) || 'contact_message_copy', request.type);
     } else if (currentRequest) {
       setStatus('Автоматическое копирование недоступно. Текст выделен: скопируйте его через меню устройства или Ctrl+C.');
