@@ -21,3 +21,8 @@ html.milk66:root{--wine:#541d29;--cream:#faf9f6;--paper:#f1eee8;--ink:#34312f;--
 .milk66 .loom h1,.milk66 .loom h1 em{color:#541d29}
 .milk66 .loom-label{color:#655d55}
 .milk66 .mobile-contact a:last-child{background-color:#491722;color:white}
+
+/* Keep the single stitched motif in the outer margin. */
+html body::before{background:url("needle-small.svg") right 1.5vw top 20vh / auto clamp(150px,24vh,240px) no-repeat;opacity:.10}
+html.milk66 body::before{opacity:.115}
+@media(max-width:760px){html body::before,html.milk66 body::before{background-position:right 5px top 23vh;background-size:auto 125px;opacity:.07}}
