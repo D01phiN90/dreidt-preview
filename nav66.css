@@ -1,0 +1,23 @@
+html:has(.visit-nav){scroll-padding-top:72px}
+.visit-nav{position:sticky;top:0;z-index:18;background:var(--cream);border-block:1px solid var(--line);color:var(--wine)}
+.visit-nav .wrap,.guide-next66{display:flex;align-items:center;gap:clamp(16px,3vw,48px);font:500 14px Montserrat,Arial,sans-serif}
+.visit-nav a,.guide-next66 a{display:flex;align-items:center;min-height:44px;text-decoration:none;color:var(--wine)}
+.visit-nav a:hover,.guide-next66 a:hover{text-decoration:underline;text-underline-offset:5px}
+.tone66{margin-left:auto;background:none;color:inherit;font:inherit;display:flex;gap:8px;align-items:center;min-height:46px;cursor:pointer;border:none;padding:0}
+.tone66 i{width:20px;height:20px;border-radius:50%;border:1px solid #aa8977;background:linear-gradient(110deg,#581922 50%,#faf9f6 50%)}
+.tone66:before{content:'Палитра';color:var(--ink)}
+.guide-next66{border-top:1px solid var(--line);padding-block:20px;flex-wrap:wrap}
+html.milk66:root{--wine:#541d29;--cream:#faf9f6;--paper:#f1eee8;--ink:#34312f;--muted:#655d55;--line:#d6cec2;--accent:#491722}
+.milk66 body{background-color:#faf9f6;color:var(--ink)}
+.milk66 body:before{opacity:.38}
+.milk66 .button:not(.outline):not(.button-outline),.milk66 .media-filters button[aria-pressed=true]{background:#491722;color:white;border-color:#491722}
+.milk66 .visit-nav{border-color:#b49a77}
+.milk66 .tone66 i{transform:rotate(180deg)}
+@media(max-width:760px){.visit-nav .wrap{gap:0;justify-content:space-between;font-size:12px;width:94%;padding:0}.tone66{margin:0;gap:4px}.tone66:before{display:none}.tone66 i{width:16px;height:16px}.guide-next66{display:grid;gap:0}.visit-nav a[href="#contact"]{display:none}.visit-nav a[href="kontakty.html"]{display:none}}
+@media print{.visit-nav,.guide-next66{display:none}}
+
+.milk66 .loom,.milk66 .silk-help{background:#faf9f6;color:#34312f}
+.milk66 .loom-works,.milk66 .loom-controls,.milk66 .media-grid .project{background:#f1eee8}
+.milk66 .loom h1,.milk66 .loom h1 em{color:#541d29}
+.milk66 .loom-label{color:#655d55}
+.milk66 .mobile-contact a:last-child{background-color:#491722;color:white}
