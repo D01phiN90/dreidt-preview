@@ -1,0 +1,28 @@
+.loom .loom-head h1{letter-spacing:-.04em;line-height:1.04}
+.loom .loom-action p{line-height:1.65;max-width:39ch}
+.loom .loom-slide img{object-position:center 55%}
+.wrap.stitch-invite{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:24px 12px}
+.wrap.stitch-invite a{justify-self:center;text-align:center}
+.wrap.stitch-offer{background:transparent;border-block:1px solid currentColor;padding-block:32px}
+.wrap.stitch-offer h2{font-size:clamp(24px,2.1vw,36px)}
+.wrap.stitch-offer .button{background:transparent;color:inherit;border:1px solid currentColor}
+.wrap.featured-projects .case-copy,.fabric-stories a{line-height:1.6}
+.wrap.featured-projects .case-copy strong,.fabric-stories strong{letter-spacing:-.02em}
+#questions.faq>div:first-child::after{width:42px;height:120px;opacity:.16}
+@media(min-width:1000px){
+ .wrap.featured-projects,.wrap.topic-story,.wrap.intro-tailor{padding-block:clamp(66px,6vw,112px)}
+ .media-section .media-grid{column-gap:clamp(22px,2vw,40px)}
+ .loom .loom-slide img{min-height: min(54vh,620px)}
+}
+@media(max-width:760px){
+ .wrap.stitch-invite{grid-template-columns:1fr 1fr;padding:16px 4px;gap:6px}
+ .wrap.stitch-invite a{font-size:13px;min-height:44px;display:flex;align-items:center}
+ .loom .loom-action p{font-size:15px;line-height:1.5}
+ #questions.faq>div:first-child::after{display:none}
+}
+@media(prefers-reduced-motion:no-preference){
+ .loom-slide:not([hidden]) img{animation:atelier-in .45s ease-out}
+ .fabric-stories img,.case-photo img{transition:filter .35s ease}
+ .fabric-stories a:hover img,.case-photo:hover img{filter:brightness(.94)}
+ @keyframes atelier-in{from{opacity:.72}to{opacity:1}}
+}
